@@ -300,14 +300,22 @@ def reset_password_route():
             "Passwords do not match."
         )
 
+    if str(role or "").strip().lower() == "admin":
+        return error_response(
+            "Administrator passwords cannot be reset through this form. Contact the server owner or reset locally.",
+            403
+        )
+
     success, message = reset_password(
         identifier,
         new_password,
-        expected_role=role
+        expected_role=role,
+        allow_admin=False
     )
 
     if not success:
-        return error_response(message, 400)
+        status_code = 403 if "Administrator passwords" in message else 400
+        return error_response(message, status_code)
 
     return success_response(message)
 

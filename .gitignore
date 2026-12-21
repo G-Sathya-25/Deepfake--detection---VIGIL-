@@ -14,11 +14,12 @@ ENV/
 uploads/*
 results/*
 
-# Local SQLite database (auto-created by init_db; contains user accounts/hashes)
+# Local SQLite database & generated session key (auto-created at startup)
 database/*.db
 database/*.db-journal
 database/*.db-wal
 database/*.db-shm
+database/.secret_key
 
 # Cloudflare Tunnel binary & runtime files
 cloudflared.exe

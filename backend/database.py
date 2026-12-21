@@ -437,7 +437,7 @@ def update_user_profile_pic(user_id, profile_pic):
 # RESET USER PASSWORD
 # =====================================================
 
-def reset_password(username_or_email, new_password, expected_role=None):
+def reset_password(username_or_email, new_password, expected_role=None, allow_admin=True):
 
     username_or_email = str(username_or_email).strip()
 
@@ -466,6 +466,9 @@ def reset_password(username_or_email, new_password, expected_role=None):
 
         if not user["is_active"]:
             return False, "This account is inactive. Please contact system support."
+
+        if not allow_admin and user["role"] == "admin":
+            return False, "Administrator passwords cannot be reset through this form. Contact the server owner or reset locally."
 
         if expected_role:
             expected_role = str(expected_role).strip().lower()

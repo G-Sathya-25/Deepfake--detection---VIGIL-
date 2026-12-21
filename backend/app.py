@@ -2,6 +2,7 @@ import os
 import sys
 import uuid
 import re
+import secrets
 from pathlib import Path
 from datetime import timedelta
 
@@ -67,11 +68,34 @@ MAX_VIDEO_SIZE = 100 * 1024 * 1024
 
 app = Flask(__name__)
 
+def _load_secret_key():
+    env_key = os.environ.get("VIGIL_SECRET_KEY")
+    if env_key:
+        return env_key
+
+    secret_path = BASE_DIR / "database" / ".secret_key"
+    try:
+        if secret_path.is_file():
+            stored = secret_path.read_text(encoding="utf-8").strip()
+            if stored:
+                return stored
+        secret_path.parent.mkdir(parents=True, exist_ok=True)
+        generated = secrets.token_hex(32)
+        secret_path.write_text(generated, encoding="utf-8")
+        return generated
+    except OSError:
+        return secrets.token_hex(32)
+
+
+def _load_allowed_origins():
+    raw = os.environ.get("VIGIL_ALLOWED_ORIGINS", "").strip()
+    if raw:
+        return [origin.strip() for origin in raw.split(",") if origin.strip()]
+    return re.compile(r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$")
+
+
 app.config.update(
-    SECRET_KEY=os.environ.get(
-        "VIGIL_SECRET_KEY",
-        "vigil-local-development-secret-2026"
-    ),
+    SECRET_KEY=_load_secret_key(),
     SESSION_COOKIE_NAME="vigil_session",
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -83,7 +107,7 @@ app.config.update(
 CORS(
     app,
     supports_credentials=True,
-    origins=re.compile(r".*")
+    origins=_load_allowed_origins()
 )
 
 

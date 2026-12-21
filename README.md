@@ -98,8 +98,8 @@ vigil_web_v2/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/AddankiBhargav/Deepfake-detection---VIGIL.git
+cd Deepfake-detection---VIGIL
 ```
 
 ### 2. Install Dependencies
@@ -138,7 +138,9 @@ The server starts at:
 - **App / User Login:** `http://127.0.0.1:5000`
 - **Admin Login:** `http://127.0.0.1:5000/admin_login.html`
 
-> **Note:** Set the `VIGIL_SECRET_KEY` environment variable before exposing the server beyond local development.
+> **Security Notes:**
+> - A unique Flask session key is generated automatically in `database/.secret_key` (ignored by Git). You can override it with the `VIGIL_SECRET_KEY` environment variable.
+> - Administrator passwords cannot be reset through the public web password-reset form; reset them locally on the server host.
 
 ---
 
