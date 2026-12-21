@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
+    <title>VIGIL | Deepfake Video Detection</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --green: #00f477;
+            --dark: #050907;
+            --muted: #9ba99f;
+            --border: rgba(0, 244, 119, .25);
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: #f4fff8;
+            background:
+                radial-gradient(circle at 15% 30%, #10351f, transparent 42%),
+                radial-gradient(circle at 85% 80%, #25102c, transparent 35%),
+                var(--dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1250px;
+            min-height: 680px;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 50px;
+            padding: 50px;
+            background: rgba(7, 13, 9, .96);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 25px 90px #0009;
+        }
+
+        .brand {
+            color: var(--green);
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+        }
+
+        .brand:before {
+            content: "●";
+            margin-right: 12px;
+        }
+
+        h1 {
+            font-size: clamp(38px, 5vw, 65px);
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        h1 span {
+            display: block;
+            color: var(--green);
+            text-shadow: 0 0 25px #00f4774d;
+        }
+
+        .subtitle {
+            color: #e5c8f5;
+            font-size: 24px;
+            line-height: 1.35;
+            margin-bottom: 22px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.9;
+            max-width: 500px;
+        }
+
+        .description strong {
+            color: white;
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .feature {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #00f4770d;
+            color: #dcece1;
+            font-size: 13px;
+        }
+
+        .feature b {
+            color: var(--green);
+            margin-right: 7px;
+        }
+
+        .signal {
+            margin-top: 40px;
+            padding: 20px;
+            border: 1px solid #ffffff26;
+            border-radius: 12px;
+            background: #ffffff08;
+        }
+
+        .signal-head,
+        .signal-foot {
+            display: flex;
+            justify-content: space-between;
+            color: #91a398;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .signal-head span:last-child {
+            color: var(--green);
+        }
+
+        .bars {
+            height: 52px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 17px 0;
+        }
+
+        .bars i {
+            flex: 1;
+            border-radius: 5px;
+            background: linear-gradient(#00f477, #087b3b);
+            animation: pulse 1s infinite alternate;
+        }
+
+        .bars i:nth-child(3n) {
+            animation-delay: .3s;
+        }
+
+        @keyframes pulse {
+            to {
+                transform: scaleY(.35);
+            }
+        }
+
+        /* LOGIN CARD */
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            justify-self: end;
+            padding: 38px 32px;
+            background: #050907;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .card h2 {
+            text-align: center;
+            font-size: 23px;
+            letter-spacing: 2px;
+            margin-bottom: 9px;
+        }
+
+        .card-sub {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        /* LOGIN TABS & SELECTION */
+
+        .login-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #090e0b;
+            border: 1px solid #1f2f24;
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 22px;
+        }
+
+        .tab-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 42px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .tab-btn * {
+            pointer-events: none;
+        }
+
+        .tab-btn svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            flex-shrink: 0;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .tab-btn.active.user-tab {
+            background: #00f47714;
+            border-color: var(--green);
+            color: var(--green);
+            box-shadow: 0 0 16px rgba(0, 244, 119, .22);
+        }
+
+        .tab-btn.active.admin-tab {
+            background: #ffb70318;
+            border-color: #ffb703;
+            color: #ffb703;
+            box-shadow: 0 0 16px rgba(255, 183, 3, .22);
+        }
+
+        .role-badge-wrap {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .role-badge.user-badge {
+            color: var(--green);
+            background: #00f47714;
+            border: 1px solid #00f47740;
+        }
+
+        .role-badge.admin-badge {
+            color: #ffb703;
+            background: #ffb70314;
+            border: 1px solid #ffb70340;
+        }
+
+        .admin-notice {
+            display: none;
+            margin: 0 0 18px;
+            padding: 10px 14px;
+            background: #2b1f09;
+            border: 1px solid #6b4d11;
+            border-radius: 8px;
+            color: #ffde99;
+            font-size: 12px;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .admin-notice strong {
+            color: #fff;
+        }
+
+        .primary.admin-mode {
+            background: linear-gradient(#ffb703, #d48b00);
+            color: #1a0f00;
+        }
+
+        .primary.admin-mode:hover {
+            box-shadow: 0 0 22px rgba(255, 183, 3, .45);
+        }
+
+        /* ADMIN THEME COLORS (YELLOW / AMBER GOLD) */
+
+        .card.admin-mode {
+            border-color: rgba(255, 183, 3, .35);
+            box-shadow: 0 0 28px rgba(255, 183, 3, .12);
+        }
+
+        .card.admin-mode .toggle,
+        body.admin-theme .toggle,
+        body.admin-theme #togglePassword,
+        body.admin-theme #eyeIcon {
+            color: #ffb703;
+        }
+
+        .card.admin-mode .toggle:hover,
+        body.admin-theme .toggle:hover,
+        body.admin-theme #togglePassword:hover {
+            color: #ffd875;
+        }
+
+        .card.admin-mode #forgotPassword,
+        body.admin-theme #forgotPassword {
+            color: #ffb703;
+        }
+
+        .card.admin-mode #forgotPassword:hover,
+        body.admin-theme #forgotPassword:hover {
+            color: #ffd875;
+            text-shadow: 0 0 10px rgba(255, 183, 3, .35);
+        }
+
+        .card.admin-mode #termsLink,
+        .card.admin-mode #privacyLink,
+        .card.admin-mode .legal-footer a,
+        body.admin-theme #termsLink,
+        body.admin-theme #privacyLink,
+        body.admin-theme .legal-footer a {
+            color: #ffb703;
+        }
+
+        .card.admin-mode #termsLink:hover,
+        .card.admin-mode #privacyLink:hover,
+        .card.admin-mode .legal-footer a:hover,
+        body.admin-theme #termsLink:hover,
+        body.admin-theme #privacyLink:hover,
+        body.admin-theme .legal-footer a:hover {
+            color: #ffd875;
+            text-shadow: 0 0 10px rgba(255, 183, 3, .35);
+        }
+
+        .card.admin-mode #backToUserLink,
+        body.admin-theme #backToUserLink {
+            color: #ffb703;
+        }
+
+        .card.admin-mode #backToUserLink:hover,
+        body.admin-theme #backToUserLink:hover {
+            color: #ffd875;
+        }
+
+        .card.admin-mode .remember input,
+        body.admin-theme .remember input {
+            accent-color: #ffb703;
+        }
+
+        .card.admin-mode input:focus,
+        body.admin-theme input:focus,
+        body.admin-theme .card input:focus,
+        body.admin-theme #forgotModal input:focus,
+        #forgotModal.admin-mode input:focus {
+            border-color: #ffb703 !important;
+            box-shadow: 0 0 0 3px rgba(255, 183, 3, .28) !important;
+        }
+
+        /* MODALS in Admin mode */
+        body.admin-theme .modal-content {
+            border-color: rgba(255, 183, 3, .35);
+            box-shadow: 0 20px 70px #0009, 0 0 28px rgba(255, 183, 3, .12);
+        }
+
+        body.admin-theme .modal-content h2 {
+            color: #ffb703;
+        }
+
+        body.admin-theme .close-modal {
+            background: linear-gradient(#ffb703, #d48b00);
+            color: #1a0f00;
+        }
+
+        body.admin-theme .close-modal:hover {
+            box-shadow: 0 0 16px rgba(255, 183, 3, .45);
+        }
+
+        /* FORGOT PASSWORD MODAL ACCENTS */
+        #forgotModal .modal-content {
+            max-width: 460px;
+        }
+
+        #forgotModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        #forgotModal .modal-close-x {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 26px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 4px;
+            transition: color .2s;
+        }
+
+        #forgotModal .modal-close-x:hover {
+            color: #ffffff;
+        }
+
+        #forgotModal .modal-sub {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        #forgotModal .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        #forgotModal .cancel-btn {
+            flex: 1;
+            height: 47px;
+            background: #141f17;
+            border: 1px solid #2f4336;
+            color: #bac8bf;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        #forgotModal .cancel-btn:hover {
+            background: #1d2c21;
+            color: #ffffff;
+        }
+
+        #forgotModal .submit-btn {
+            flex: 1.6;
+            height: 47px;
+            margin: 0;
+        }
+
+        body.admin-theme #forgotModal .cancel-btn {
+            background: #251b08;
+            border-color: #553e12;
+            color: #e4cda0;
+        }
+
+        body.admin-theme #forgotModal .cancel-btn:hover {
+            background: #38290c;
+            color: #ffffff;
+        }
+
+        body.admin-theme #forgotModal .submit-btn {
+            background: linear-gradient(#ffb703, #d48b00);
+            color: #1a0f00;
+        }
+
+        body.admin-theme #forgotModal .submit-btn:hover {
+            box-shadow: 0 0 22px rgba(255, 183, 3, .45);
+        }
+
+        body.admin-theme #forgotModal .toggle,
+        #forgotModal.admin-mode .toggle {
+            color: #ffb703 !important;
+        }
+
+        body.admin-theme #forgotModal .toggle:hover,
+        #forgotModal.admin-mode .toggle:hover {
+            color: #ffd875 !important;
+        }
+
+        body.admin-theme #forgotModal .modal-content,
+        #forgotModal.admin-mode .modal-content {
+            border-color: rgba(255, 183, 3, .35) !important;
+            box-shadow: 0 20px 70px #0009, 0 0 28px rgba(255, 183, 3, .14) !important;
+        }
+
+        body.admin-theme #forgotModal .modal-header h2,
+        #forgotModal.admin-mode .modal-header h2 {
+            color: #ffb703 !important;
+        }
+
+        body.admin-theme #forgotModal input:focus,
+        #forgotModal.admin-mode input:focus {
+            border-color: #ffb703 !important;
+            box-shadow: 0 0 0 3px rgba(255, 183, 3, .28) !important;
+        }
+
+        /* INPUT FIELDS */
+
+        label {
+            display: block;
+            color: #bac8bf;
+            font-size: 13px;
+            margin: 0 0 8px;
+        }
+
+        .group {
+            margin-bottom: 18px;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            height: 49px;
+            padding: 0 13px;
+            background: #090e0b;
+            border: 1px solid #48534c;
+            border-radius: 9px;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px #00f4771a;
+        }
+
+        /* PASSWORD EYE */
+
+        .password {
+            position: relative;
+        }
+
+        .password input {
+            padding-right: 48px;
+        }
+
+        .toggle {
+            position: absolute;
+            right: 12px;
+            top: 13px;
+            width: 25px;
+            height: 25px;
+            display: grid;
+            place-items: center;
+            background: none;
+            border: none;
+            color: var(--green);
+            cursor: pointer;
+            transition: color .2s ease;
+        }
+
+        .toggle svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* OPTIONS */
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin: 5px 0 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--green);
+            cursor: pointer;
+            transition: accent-color .2s ease;
+        }
+
+        a {
+            color: var(--green);
+            text-decoration: none;
+            transition: color .2s ease, text-shadow .2s ease;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* LOGIN BUTTON */
+
+        .primary {
+            width: 100%;
+            height: 49px;
+            border: 0;
+            border-radius: 9px;
+            background: linear-gradient(#00ed68, #00a943);
+            color: #031409;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .primary:hover {
+            box-shadow: 0 0 22px #00f47766;
+            transform: translateY(-1px);
+        }
+
+        .primary:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        /* MESSAGE */
+
+        .message {
+            display: none;
+            margin-top: 13px;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #caffdc;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.error {
+            color: #ffaaaa;
+            background: #2a1515;
+            border-color: #663333;
+        }
+
+        .message.success {
+            color: #caffdc;
+            background: #10291a;
+            border-color: #00f477;
+        }
+
+        /* ADMIN THEME SUCCESS MESSAGE */
+        body.admin-theme .message.success,
+        .card.admin-mode .message.success,
+        #forgotModal.admin-mode .message.success {
+            color: #ffe8b3 !important;
+            background: #2b1f09 !important;
+            border-color: #ffb703 !important;
+            box-shadow: 0 0 16px rgba(255, 183, 3, .22) !important;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .create-account {
+            display: inline-block;
+            margin-left: 5px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .legal-footer {
+            text-align: center;
+            margin-top: 19px;
+            padding-top: 15px;
+            border-top: 1px solid #ffffff18;
+            color: #829389;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .legal-footer a {
+            margin: 0 5px;
+        }
+
+        /* MODALS */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, .82);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 520px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 27px;
+            background: #080e0a;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 20px 70px #0009;
+        }
+
+        .modal-content h2 {
+            color: var(--green);
+            font-size: 20px;
+            margin-bottom: 17px;
+        }
+
+        .modal-content h3 {
+            color: #e6fff0;
+            font-size: 14px;
+            margin: 17px 0 7px;
+        }
+
+        .modal-content p {
+            color: #aab9af;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .close-modal {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: #00c95c;
+            color: #031409;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:850px) {
+            .container {
+                grid-template-columns: 1fr;
+                max-width: 560px;
+                padding: 28px;
+                gap: 30px;
+            }
+
+            .card {
+                justify-self: center;
+            }
+
+            .signal {
+                margin-top: 25px;
+            }
+        }
+
+        @media(max-width:480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px 16px;
+            }
+
+            .card {
+                padding: 27px 19px;
+            }
+
+            .subtitle {
+                font-size: 20px;
+            }
+
+            .options {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- LEFT SIDE -->
+
+        <section>
+
+            <div class="brand">DIGITAL FORENSICS RESEARCH</div>
+
+            <h1>VIDEO <span>FORENSICS:</span></h1>
+
+            <h2 class="subtitle">
+                FORGERY DETECTION AND<br>
+                COMPRESSION LEVEL CLASSIFICATION
+            </h2>
+
+            <p class="description">
+                An intelligent video analysis system designed to support
+                <strong>digital forgery detection</strong> and
+                <strong>compression-level classification</strong>
+                through forensic examination of video content.
+            </p>
+
+            <div class="features">
+                <div class="feature"><b>⌕</b>Forgery Detection</div>
+                <div class="feature"><b>▥</b>Compression Analysis</div>
+                <div class="feature"><b>⌘</b>Video Analysis</div>
+            </div>
+
+            <div class="signal">
+
+                <div class="signal-head">
+                    <span>FORENSIC SIGNAL</span>
+                    <span>● INTERFACE</span>
+                </div>
+
+                <div class="bars">
+                    <i style="height:25%"></i>
+                    <i style="height:55%"></i>
+                    <i style="height:35%"></i>
+                    <i style="height:85%"></i>
+                    <i style="height:45%"></i>
+                    <i style="height:95%"></i>
+                    <i style="height:60%"></i>
+                    <i style="height:30%"></i>
+                    <i style="height:80%"></i>
+                    <i style="height:50%"></i>
+                    <i style="height:70%"></i>
+                    <i style="height:40%"></i>
+                    <i style="height:90%"></i>
+                    <i style="height:55%"></i>
+                    <i style="height:75%"></i>
+                    <i style="height:35%"></i>
+                </div>
+
+                <div class="signal-foot">
+                    <span>FRAME ANALYSIS</span>
+                    <span>VIDEO INTEGRITY</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDE: LOGIN -->
+
+        <section class="card" id="loginCard">
+
+            <!-- TWO DISTINCT LOGIN OPTIONS -->
+            <div class="login-tabs" role="tablist" aria-label="Login Options">
+                <button type="button" class="tab-btn user-tab active" id="userTabBtn" role="tab" aria-selected="true"
+                    aria-controls="loginForm" onclick="setLoginRole('user')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>User Login</span>
+                </button>
+
+                <button type="button" class="tab-btn admin-tab" id="adminTabBtn" role="tab" aria-selected="false"
+                    aria-controls="loginForm" onclick="setLoginRole('admin')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span>Admin Login</span>
+                </button>
+            </div>
+
+            <div class="role-badge-wrap">
+                <span class="role-badge user-badge" id="roleBadge">USER PORTAL</span>
+            </div>
+
+            <h2 id="loginTitle">USER LOGIN</h2>
+
+            <p class="card-sub" id="loginSubtitle">
+                Welcome to your Video Forensics Workspace
+            </p>
+
+            <div class="admin-notice" id="adminNotice">
+                <strong>Restricted Access:</strong> Administrator credentials required for system access.
+            </div>
+
+            <form id="loginForm">
+
+                <div class="group">
+                    <label for="usernameInput" id="usernameLabel">User Email or Username</label>
+
+                    <input type="text" id="usernameInput" placeholder="Enter your email or username"
+                        autocomplete="username" required>
+                </div>
+
+                <div class="group">
+
+                    <label for="password">Password</label>
+
+                    <div class="password">
+
+                        <input type="password" id="password" placeholder="Enter your password"
+                            autocomplete="current-password" required>
+
+                        <button type="button" class="toggle" id="togglePassword" aria-label="Show password"
+                            title="Show password">
+                            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="options">
+
+                    <label class="remember">
+                        <input type="checkbox" id="remember">
+                        Remember me
+                    </label>
+
+                    <a href="#" id="forgotPassword">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+                <button type="submit" class="primary" id="loginButton">
+                    <span id="loginButtonText">Login as User →</span>
+                </button>
+
+                <div class="message" id="message" role="status" aria-live="polite"></div>
+
+            </form>
+
+            <div class="footer" id="accountFooter">
+                Don't have an account?
+                <a class="create-account" href="register.html">
+                    Create Account →
+                </a>
+            </div>
+
+            <div class="footer" id="adminFooter" style="display:none;">
+                Looking for regular user access?
+                <a class="create-account" href="#" id="backToUserLink">
+                    User Login →
+                </a>
+            </div>
+
+            <div class="legal-footer">
+
+                By using VIGIL, you acknowledge the platform policies.
+
+                <br>
+
+                <a href="#" id="termsLink">Terms of Service</a>
+                |
+                <a href="#" id="privacyLink">Privacy Policy</a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- TERMS OF SERVICE MODAL -->
+
+    <div class="modal" id="termsModal">
+
+        <div class="modal-content">
+
+            <h2>Terms of Service</h2>
+
+            <p>
+                These are draft terms for the VIGIL academic project.
+                They should be reviewed before public deployment.
+            </p>
+
+            <h3>1. Acceptable Use</h3>
+
+            <p>
+                Users should upload only videos they have permission
+                to analyze. The platform must not be used for unlawful
+                activities or unauthorized distribution of content.
+            </p>
+
+            <h3>2. Analysis Results</h3>
+
+            <p>
+                Video analysis results are generated for research and
+                educational purposes. Predictions should not be treated
+                as absolute proof of authenticity or manipulation.
+            </p>
+
+            <h3>3. User Responsibility</h3>
+
+            <p>
+                Users are responsible for the content they upload and
+                must respect applicable laws and privacy rights.
+            </p>
+
+            <button class="close-modal" data-close="termsModal">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRIVACY POLICY MODAL -->
+
+    <div class="modal" id="privacyModal">
+
+        <div class="modal-content">
+
+            <h2>Privacy Policy</h2>
+
+            <p>
+                This is a draft privacy notice for the VIGIL academic
+                project. It should be updated to reflect the actual
+                deployment and data-retention practices.
+            </p>
+
+            <h3>1. Information Collected</h3>
+
+            <p>
+                The application may store user registration details,
+                email addresses, video filenames, selected compression
+                levels and video analysis records.
+            </p>
+
+            <h3>2. Password Security</h3>
+
+            <p>
+                Passwords are stored as password hashes in the
+                application database rather than as plain text.
+            </p>
+
+            <h3>3. Video Information</h3>
+
+            <p>
+                Uploaded videos are processed by the backend.
+                Temporary uploaded video files are deleted after
+                processing in the current implementation.
+            </p>
+
+            <h3>4. User Data</h3>
+
+            <p>
+                Access to user information should be restricted to
+                authorized application functions. Data retention and
+                deletion procedures should be defined before deployment.
+            </p>
+
+            <button class="close-modal" data-close="privacyModal">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- PASSWORD RECOVERY MODAL -->
+
+    <div class="modal" id="forgotModal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2 id="forgotModalTitle" style="margin: 0; font-size: 20px;">Reset Password</h2>
+                <button type="button" class="modal-close-x" data-close="forgotModal" aria-label="Close" title="Close">&times;</button>
+            </div>
+
+            <p class="modal-sub" id="forgotModalSub">
+                Enter your registered username or email to verify your account and set a new password.
+            </p>
+
+            <form id="forgotPasswordForm">
+
+                <div class="group">
+                    <label for="resetIdentifier">Email or Username</label>
+                    <input type="text" id="resetIdentifier" placeholder="Enter your email or username" required autocomplete="username">
+                </div>
+
+                <div class="group">
+                    <label for="resetNewPassword">New Password (min 8 characters)</label>
+                    <div class="password">
+                        <input type="password" id="resetNewPassword" placeholder="Enter new password" required minlength="8" autocomplete="new-password">
+                        <button type="button" class="toggle" id="toggleResetPassword" aria-label="Show password" title="Show password">
+                            <svg id="eyeResetIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <label for="resetConfirmPassword">Confirm New Password</label>
+                    <input type="password" id="resetConfirmPassword" placeholder="Re-enter new password" required minlength="8" autocomplete="new-password">
+                </div>
+
+                <div class="message" id="resetMessage" role="status" aria-live="polite"></div>
+
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" data-close="forgotModal">
+                        Cancel
+                    </button>
+                    <button type="submit" class="primary submit-btn" id="resetSubmitBtn">
+                        <span id="resetSubmitText">Update Password →</span>
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // ==========================================
+        // DOM ELEMENTS & GLOBAL STATE
+        // ==========================================
+
+        const message = document.getElementById("message");
+        const loginForm = document.getElementById("loginForm");
+        const loginButton = document.getElementById("loginButton");
+        const loginButtonText = document.getElementById("loginButtonText");
+
+        const usernameInput = document.getElementById("usernameInput");
+        const usernameLabel = document.getElementById("usernameLabel");
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+        const eyeIcon = document.getElementById("eyeIcon");
+        const rememberCheckbox = document.getElementById("remember");
+
+        const userTabBtn = document.getElementById("userTabBtn");
+        const adminTabBtn = document.getElementById("adminTabBtn");
+        const roleBadge = document.getElementById("roleBadge");
+        const loginTitle = document.getElementById("loginTitle");
+        const loginSubtitle = document.getElementById("loginSubtitle");
+        const adminNotice = document.getElementById("adminNotice");
+        const accountFooter = document.getElementById("accountFooter");
+        const adminFooter = document.getElementById("adminFooter");
+
+        let currentRole = "user";
+
+        // ==========================================
+        // MESSAGE FUNCTION
+        // ==========================================
+
+        function showMessage(text, type = "error") {
+            message.textContent = text;
+            message.className = "message show " + type;
+        }
+
+        // ==========================================
+        // SHOW / HIDE PASSWORD
+        // ==========================================
+
+        togglePassword.addEventListener("click", function () {
+            const isHidden = passwordInput.type === "password";
+
+            if (isHidden) {
+                passwordInput.type = "text";
+                eyeIcon.innerHTML = `
+                    <path d="M3 3l18 18"/>
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.5 14.5 0 0 1-3 3.8"/>
+                    <path d="M6.6 6.6C3.6 8.3 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/>
+                `;
+                this.setAttribute("aria-label", "Hide password");
+                this.title = "Hide password";
+            } else {
+                passwordInput.type = "password";
+                eyeIcon.innerHTML = `
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                `;
+                this.setAttribute("aria-label", "Show password");
+                this.title = "Show password";
+            }
+        });
+
+        // ==========================================
+        // ROLE SELECTION & LOGIN MANAGEMENT
+        // ==========================================
+
+        function setLoginRole(role, clearInputs = false) {
+            currentRole = (role === "admin") ? "admin" : "user";
+            message.className = "message";
+            message.textContent = "";
+
+            if (clearInputs) {
+                usernameInput.value = "";
+                passwordInput.value = "";
+            }
+
+            const loginCard = document.getElementById("loginCard") || document.querySelector(".card");
+
+            if (currentRole === "admin") {
+                if (loginCard) loginCard.classList.add("admin-mode");
+                document.body.classList.add("admin-theme");
+
+                userTabBtn.classList.remove("active");
+                userTabBtn.setAttribute("aria-selected", "false");
+                adminTabBtn.classList.add("active");
+                adminTabBtn.setAttribute("aria-selected", "true");
+
+                roleBadge.textContent = "ADMINISTRATOR PORTAL";
+                roleBadge.className = "role-badge admin-badge";
+
+                loginTitle.textContent = "ADMIN LOGIN";
+                loginSubtitle.textContent = "Restricted Access · Forensic System Administration";
+                adminNotice.style.display = "block";
+
+                usernameLabel.textContent = "Admin Username or Email";
+                usernameInput.placeholder = "Enter admin username or email";
+                loginButton.classList.add("admin-mode");
+                loginButtonText.textContent = "Login as Admin →";
+
+                accountFooter.style.display = "none";
+                adminFooter.style.display = "block";
+            } else {
+                if (loginCard) loginCard.classList.remove("admin-mode");
+                document.body.classList.remove("admin-theme");
+
+                adminTabBtn.classList.remove("active");
+                adminTabBtn.setAttribute("aria-selected", "false");
+                userTabBtn.classList.add("active");
+                userTabBtn.setAttribute("aria-selected", "true");
+
+                roleBadge.textContent = "USER PORTAL";
+                roleBadge.className = "role-badge user-badge";
+
+                loginTitle.textContent = "USER LOGIN";
+                loginSubtitle.textContent = "Welcome to your Video Forensics Workspace";
+                adminNotice.style.display = "none";
+
+                usernameLabel.textContent = "User Email or Username";
+                usernameInput.placeholder = "Enter your email or username";
+                loginButton.classList.remove("admin-mode");
+                loginButtonText.textContent = "Login as User →";
+
+                accountFooter.style.display = "block";
+                adminFooter.style.display = "none";
+            }
+        }
+
+        window.setLoginRole = setLoginRole;
+
+        userTabBtn.addEventListener("click", () => setLoginRole("user"));
+        adminTabBtn.addEventListener("click", () => setLoginRole("admin"));
+
+        const backToUserLink = document.getElementById("backToUserLink");
+        if (backToUserLink) {
+            backToUserLink.addEventListener("click", (event) => {
+                event.preventDefault();
+                setLoginRole("user");
+            });
+        }
+
+        // Detect initial role from URL query string or hash
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("role") === "admin" || window.location.hash === "#admin") {
+            setLoginRole("admin");
+        } else {
+            setLoginRole("user");
+        }
+
+
+        // ==========================================
+        // LOGIN USING DATABASE
+        // ==========================================
+
+        loginForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (!loginForm.reportValidity()) {
+                return;
+            }
+
+            const username =
+                usernameInput.value.trim();
+
+            const password =
+                passwordInput.value;
+
+            const remember =
+                document.getElementById("remember").checked;
+
+            loginButton.disabled = true;
+            loginButtonText.textContent = (currentRole === "admin")
+                ? "Authenticating Admin..."
+                : "Logging in...";
+
+            message.className = "message";
+
+            try {
+
+                // If served over HTTP/HTTPS, use relative paths; otherwise connect to Flask at 127.0.0.1:5000
+                const apiBase = window.location.protocol.startsWith("http")
+                    ? ""
+                    : "http://127.0.0.1:5000";
+
+                const endpoint = (currentRole === "admin")
+                    ? `${apiBase}/api/admin/login`
+                    : `${apiBase}/api/user/login`;
+
+                const response = await fetch(
+                    endpoint,
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password,
+                            remember: remember,
+                            role: currentRole
+                        })
+                    }
+                );
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch (jsonErr) {
+                    throw new Error(`Server returned status ${response.status}. Please ensure backend is running at http://127.0.0.1:5000`);
+                }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Invalid credentials. Please try again."
+                    );
+                }
+
+                localStorage.setItem(
+                    "vigilUserName",
+                    data.user.username
+                );
+
+                localStorage.setItem(
+                    "vigilUserEmail",
+                    data.user.email
+                );
+
+                localStorage.setItem(
+                    "vigilUserRole",
+                    data.user.role
+                );
+
+                if (currentRole === "admin") {
+                    if (data.user.role !== "admin") {
+                        showMessage(
+                            "Access denied. Administrator privileges required.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    showMessage(
+                        "Admin authentication successful! Opening administration panel...",
+                        "success"
+                    );
+
+                    setTimeout(function () {
+                        window.location.href = "./admin.html";
+                    }, 800);
+                } else {
+                    if (data.user.role !== "user") {
+                        showMessage(
+                            "Incorrect credentials for User Login. Administrator accounts can only log in through Admin Login.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    showMessage(
+                        "Login successful! Opening dashboard...",
+                        "success"
+                    );
+
+                    setTimeout(function () {
+                        window.location.href = "./dashboard.html";
+                    }, 800);
+                }
+
+            } catch (error) {
+
+                showMessage(
+                    error.message === "Failed to fetch"
+                        ? "Cannot connect to backend server. Please make sure the Flask backend is running on port 5000."
+                        : error.message
+                );
+
+            } finally {
+
+                loginButton.disabled = false;
+                loginButtonText.textContent = (currentRole === "admin")
+                    ? "Login as Admin →"
+                    : "Login as User →";
+
+            }
+
+        });
+
+
+        // ==========================================
+        // FORGOT PASSWORD MODAL & RESET HANDLER
+        // ==========================================
+
+        const forgotPasswordLink = document.getElementById("forgotPassword");
+        const forgotModal = document.getElementById("forgotModal");
+        const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+        const resetIdentifierInput = document.getElementById("resetIdentifier");
+        const resetNewPasswordInput = document.getElementById("resetNewPassword");
+        const resetConfirmPasswordInput = document.getElementById("resetConfirmPassword");
+        const resetMessage = document.getElementById("resetMessage");
+        const resetSubmitBtn = document.getElementById("resetSubmitBtn");
+        const resetSubmitText = document.getElementById("resetSubmitText");
+        const toggleResetPassword = document.getElementById("toggleResetPassword");
+        const eyeResetIcon = document.getElementById("eyeResetIcon");
+
+        function showResetMessage(text, type = "error") {
+            resetMessage.textContent = text;
+            resetMessage.className = "message show " + type;
+        }
+
+        if (forgotPasswordLink && forgotModal) {
+            forgotPasswordLink.addEventListener("click", function (event) {
+                event.preventDefault();
+
+                // Pre-fill identifier if already entered on main form
+                if (usernameInput && usernameInput.value.trim() && !resetIdentifierInput.value) {
+                    resetIdentifierInput.value = usernameInput.value.trim();
+                }
+
+                // Update title & subtitle based on currentRole
+                const forgotModalTitle = document.getElementById("forgotModalTitle");
+                const forgotModalSub = document.getElementById("forgotModalSub");
+                if (currentRole === "admin") {
+                    forgotModal.classList.add("admin-mode");
+                    if (forgotModalTitle) forgotModalTitle.textContent = "Admin Password Recovery";
+                    if (forgotModalSub) forgotModalSub.textContent = "Enter your administrator username or email to reset your admin password.";
+                    if (resetSubmitBtn) resetSubmitBtn.classList.add("admin-mode");
+                } else {
+                    forgotModal.classList.remove("admin-mode");
+                    if (forgotModalTitle) forgotModalTitle.textContent = "Reset Password";
+                    if (forgotModalSub) forgotModalSub.textContent = "Enter your username or registered email to reset your account password.";
+                    if (resetSubmitBtn) resetSubmitBtn.classList.remove("admin-mode");
+                }
+
+                resetMessage.className = "message";
+                resetMessage.textContent = "";
+                forgotModal.classList.add("show");
+                resetIdentifierInput.focus();
+            });
+        }
+
+        if (toggleResetPassword && resetNewPasswordInput) {
+            toggleResetPassword.addEventListener("click", function () {
+                const isHidden = resetNewPasswordInput.type === "password";
+                if (isHidden) {
+                    resetNewPasswordInput.type = "text";
+                    resetConfirmPasswordInput.type = "text";
+                    eyeResetIcon.innerHTML = `
+                        <path d="M3 3l18 18"/>
+                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                        <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.5 14.5 0 0 1-3 3.8"/>
+                        <path d="M6.6 6.6C3.6 8.3 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/>
+                    `;
+                    this.setAttribute("aria-label", "Hide password");
+                    this.title = "Hide password";
+                } else {
+                    resetNewPasswordInput.type = "password";
+                    resetConfirmPasswordInput.type = "password";
+                    eyeResetIcon.innerHTML = `
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    `;
+                    this.setAttribute("aria-label", "Show password");
+                    this.title = "Show password";
+                }
+            });
+        }
+
+        if (forgotPasswordForm) {
+            forgotPasswordForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const identifier = resetIdentifierInput.value.trim();
+                const newPass = resetNewPasswordInput.value;
+                const confirmPass = resetConfirmPasswordInput.value;
+
+                if (!identifier) {
+                    showResetMessage("Please enter your username or email.", "error");
+                    return;
+                }
+
+                if (newPass.length < 8) {
+                    showResetMessage("New password must be at least 8 characters.", "error");
+                    return;
+                }
+
+                if (newPass !== confirmPass) {
+                    showResetMessage("Passwords do not match. Please re-enter.", "error");
+                    return;
+                }
+
+                resetSubmitBtn.disabled = true;
+                resetSubmitText.textContent = "Updating Password...";
+                resetMessage.className = "message";
+
+                try {
+                    const apiBase = window.location.protocol.startsWith("http")
+                        ? ""
+                        : "http://127.0.0.1:5000";
+
+                    const response = await fetch(`${apiBase}/api/auth/reset-password`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            username_or_email: identifier,
+                            new_password: newPass,
+                            confirm_password: confirmPass,
+                            role: currentRole
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || "Failed to reset password.");
+                    }
+
+                    showResetMessage(data.message || "Password updated successfully!", "success");
+
+                    setTimeout(function () {
+                        forgotModal.classList.remove("show");
+                        forgotPasswordForm.reset();
+                        if (usernameInput) {
+                            usernameInput.value = identifier;
+                        }
+                        if (passwordInput) {
+                            passwordInput.value = "";
+                            passwordInput.focus();
+                        }
+                        showMessage("Password reset successfully! Please log in with your new password.", "success");
+                    }, 1400);
+
+                } catch (err) {
+                    showResetMessage(
+                        err.message === "Failed to fetch"
+                            ? "Cannot connect to server. Ensure Flask backend is running on port 5000."
+                            : err.message,
+                        "error"
+                    );
+                } finally {
+                    resetSubmitBtn.disabled = false;
+                    resetSubmitText.textContent = "Update Password →";
+                }
+            });
+        }
+
+
+        // ==========================================
+        // TERMS AND PRIVACY POPUPS
+        // ==========================================
+
+        document.getElementById("termsLink").addEventListener(
+            "click",
+            function (event) {
+
+                event.preventDefault();
+
+                document.getElementById("termsModal")
+                    .classList.add("show");
+
+            }
+        );
+
+        document.getElementById("privacyLink").addEventListener(
+            "click",
+            function (event) {
+
+                event.preventDefault();
+
+                document.getElementById("privacyModal")
+                    .classList.add("show");
+
+            }
+        );
+
+
+        // CLOSE MODALS
+
+        document.querySelectorAll("[data-close]").forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                const modalId = this.getAttribute("data-close");
+
+                document.getElementById(modalId)
+                    .classList.remove("show");
+
+            });
+
+        });
+
+
+        // CLOSE MODAL WHEN CLICKING OUTSIDE
+
+        document.querySelectorAll(".modal").forEach(function (modal) {
+
+            modal.addEventListener("click", function (event) {
+
+                if (event.target === modal) {
+                    modal.classList.remove("show");
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

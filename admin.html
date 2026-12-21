@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
+    <title>VIGIL | Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --green: #00e676;
+            --bg: #080d0a;
+            --panel: #111a14;
+            --border: #263b2d;
+            --muted: #9aaba0;
+        }
+
+        body {
+            background: var(--bg);
+            color: white;
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 27px 17px;
+            background: #080f0a;
+            border-right: 1px solid var(--border);
+        }
+
+        .logo {
+            color: var(--green);
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .logo-sub {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 7px;
+            margin-bottom: 45px;
+        }
+
+        .menu-title {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: #d1ddd4;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            color: var(--green);
+            background: #00e67612;
+            border-color: #00e67640;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 25px;
+            left: 17px;
+            width: calc(100% - 34px);
+            padding: 13px;
+            background: #351b19;
+            border: 1px solid #773a34;
+            color: #ff9990;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+        }
+
+        .header p {
+            color: var(--muted);
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #ffb70320;
+            border: 1.5px solid #ffb703;
+            color: #ffb703;
+            font-weight: bold;
+            box-shadow: 0 0 12px rgba(255, 183, 3, .25);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .avatar:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 18px rgba(255, 183, 3, .45);
+        }
+
+        .admin-camera-badge {
+            position: absolute;
+            bottom: -3px;
+            right: -3px;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #141208;
+            border: 1.5px solid #ffb703;
+            color: #ffb703;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+            transition: all .2s ease;
+        }
+
+        .admin-camera-badge svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .avatar:hover .admin-camera-badge {
+            background: #ffb703;
+            color: #141208;
+            transform: scale(1.15);
+        }
+
+        /* AVATAR VIEWER MODAL */
+        .avatar-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .avatar-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 10, 6, 0.85);
+            backdrop-filter: blur(8px);
+            animation: fadeInModal .2s ease;
+        }
+
+        .avatar-modal-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 400px;
+            background: #0d0f0d;
+            border: 1px solid #ffb70340;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .85), 0 0 35px rgba(255, 183, 3, .15);
+            animation: popInModal .25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes popInModal {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .avatar-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .avatar-modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffb703;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .avatar-modal-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 26px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 4px;
+            transition: color .2s;
+        }
+
+        .avatar-modal-close:hover {
+            color: #ffffff;
+        }
+
+        .avatar-modal-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0 22px;
+        }
+
+        .avatar-modal-photo {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ffb703;
+            box-shadow: 0 0 25px rgba(255, 183, 3, .35);
+            background: #030805;
+        }
+
+        .avatar-modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .avatar-action-btn {
+            flex: 1;
+            height: 42px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all .2s;
+        }
+
+        .avatar-action-btn.primary {
+            background: linear-gradient(135deg, #ffb703, #d48b00);
+            border: none;
+            color: #1a0f00;
+        }
+
+        .avatar-action-btn.primary:hover {
+            box-shadow: 0 0 16px rgba(255, 183, 3, .45);
+            transform: translateY(-1px);
+        }
+
+        .avatar-action-btn.secondary {
+            background: #1e170b;
+            border: 1px solid #4a3615;
+            color: #e57373;
+        }
+
+        .avatar-action-btn.secondary:hover {
+            background: #2b1315;
+            border-color: #632a2a;
+            color: #ff9999;
+        }
+
+        /* SECTIONS */
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        /* NOTICE */
+
+        .notice {
+            padding: 14px;
+            margin-bottom: 25px;
+            border: 1px solid #98752d;
+            border-radius: 9px;
+            background: #3c30151c;
+            color: #e9cc86;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            padding: 23px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h2 {
+            color: var(--green);
+            font-size: 30px;
+        }
+
+        .compression-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-bottom: 32px;
+        }
+
+        .compression-card {
+            padding: 22px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .compression-card h3 {
+            color: var(--green);
+            margin-bottom: 9px;
+        }
+
+        .compression-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .compression-card strong {
+            display: block;
+            font-size: 28px;
+            margin-top: 15px;
+        }
+
+        /* TABLES */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--green);
+            background: #00e6760d;
+        }
+
+        td {
+            color: #d0ddd4;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #75602430;
+            color: #ffd36a;
+            font-size: 10px;
+        }
+
+        .status.active {
+            background: #00e67620;
+            color: var(--green);
+        }
+
+        .search {
+            width: 100%;
+            max-width: 350px;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .search:focus {
+            border-color: var(--green);
+        }
+
+        .refresh {
+            padding: 11px 17px;
+            margin-bottom: 17px;
+            background: var(--green);
+            color: #06140a;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #ff9999;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        @media(max-width:1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:700px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 7px;
+            }
+
+            .logo {
+                font-size: 15px;
+            }
+
+            .logo-sub,
+            .menu-title {
+                display: none;
+            }
+
+            .nav-btn {
+                font-size: 17px;
+                text-align: center;
+                padding: 13px 4px;
+            }
+
+            .nav-btn span {
+                display: none;
+            }
+
+            .logout {
+                left: 6px;
+                width: 53px;
+                font-size: 10px;
+                padding: 10px 2px;
+            }
+
+            .main {
+                width: calc(100% - 65px);
+                margin-left: 65px;
+                padding: 18px 12px;
+            }
+
+            .compression-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="logo">VIGIL</div>
+            <div class="logo-sub">VIDEO FORENSICS</div>
+
+            <div class="menu-title">ADMINISTRATION</div>
+
+            <button class="nav-btn active" data-page="overview">
+                ▦ <span>Overview</span>
+            </button>
+
+            <button class="nav-btn" data-page="users">
+                ♙ <span>Registered Users</span>
+            </button>
+
+            <button class="nav-btn" data-page="history">
+                ▤ <span>Analysis History</span>
+            </button>
+
+            <button class="logout" id="logoutButton">
+                ↪ Logout
+            </button>
+
+        </aside>
+
+
+        <!-- MAIN -->
+
+        <main class="main">
+
+            <header class="header">
+
+                <div>
+                    <h1 id="pageTitle">Admin Overview</h1>
+                    <p>VIGIL Video Forensics Administration Panel</p>
+                </div>
+
+                <div class="profile">
+                    <div class="avatar" id="adminAvatar" style="cursor:pointer; position:relative;" title="Click to view or upload profile photo">
+                        <img id="adminAvatarImg" src="" alt="Admin" style="display:none; width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                        <span id="adminAvatarInitial">A</span>
+                        <div class="admin-camera-badge" id="adminCameraBadge" title="Upload profile photo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                        </div>
+                        <input type="file" id="adminAvatarInput" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;">
+                    </div>
+                    <div>
+                        <strong id="adminName">Admin</strong>
+                        <br>
+                        <small style="color:#9aaba0">Administrator</small>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- ADMIN PROFILE PICTURE VIEWER MODAL -->
+            <div class="avatar-modal" id="adminAvatarModal" style="display:none;">
+                <div class="avatar-modal-backdrop" id="adminModalBackdrop"></div>
+                <div class="avatar-modal-card">
+                    <div class="avatar-modal-header">
+                        <div class="avatar-modal-title">
+                            <span>🛡️</span> <span id="adminModalTitle">Administrator Profile</span>
+                        </div>
+                        <button type="button" class="avatar-modal-close" id="adminModalCloseBtn" aria-label="Close">&times;</button>
+                    </div>
+
+                    <div class="avatar-modal-body">
+                        <img id="adminModalImg" src="" alt="Admin Profile Picture" class="avatar-modal-photo">
+                    </div>
+
+                    <div class="avatar-modal-footer">
+                        <button type="button" class="avatar-action-btn secondary" id="adminAvatarRemoveBtn">
+                            🗑 Remove
+                        </button>
+                        <button type="button" class="avatar-action-btn primary" id="adminAvatarChangeBtn">
+                            📷 Change Photo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="error"></div>
+
+
+            <!-- OVERVIEW -->
+
+            <section id="overview" class="section active">
+
+
+
+                <h2 class="section-title">Platform Statistics</h2>
+
+                <div class="stats">
+
+                    <div class="stat-card">
+                        <p>Total Registered Users</p>
+                        <h2 id="totalUsers">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Video Analyses</p>
+                        <h2 id="totalAnalyses">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Real Predictions</p>
+                        <h2 id="realCount">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Fake Predictions</p>
+                        <h2 id="fakeCount">0</h2>
+                    </div>
+
+                </div>
+
+                <h2 class="section-title">Compression-Level Records</h2>
+
+                <div class="compression-grid">
+
+                    <div class="compression-card">
+                        <h3>C0</h3>
+                        <p>Raw video records</p>
+                        <strong id="c0Count">0</strong>
+                    </div>
+
+                    <div class="compression-card">
+                        <h3>C23</h3>
+                        <p>Compression level 23 records</p>
+                        <strong id="c23Count">0</strong>
+                    </div>
+
+                    <div class="compression-card">
+                        <h3>C40</h3>
+                        <p>Compression level 40 records</p>
+                        <strong id="c40Count">0</strong>
+                    </div>
+
+                </div>
+
+                <h2 class="section-title">Recent Analysis History</h2>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Analysis ID</th>
+                                <th>Username</th>
+                                <th>Video</th>
+                                <th>Compression</th>
+                                <th>Prediction</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentHistory">
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    Loading...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+
+            <!-- USERS -->
+
+            <section id="users" class="section">
+
+                <h2 class="section-title">Registered Users</h2>
+
+                <input type="text" id="userSearch" class="search" placeholder="Search username or email...">
+
+                <button class="refresh" onclick="loadUsers()">
+                    ↻ Refresh Users
+                </button>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="usersTable">
+                            <tr>
+                                <td colspan="6" class="empty">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+
+            <!-- HISTORY -->
+
+            <section id="history" class="section">
+
+                <h2 class="section-title">All Users' Analysis History</h2>
+
+                <input type="text" id="historySearch" class="search"
+                    placeholder="Search username, video or compression...">
+
+                <button class="refresh" onclick="loadHistory()">
+                    ↻ Refresh History
+                </button>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Analysis ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Video</th>
+                                <th>Compression</th>
+                                <th>Prediction</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyTable">
+                            <tr>
+                                <td colspan="8" class="empty">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+
+    <script>
+
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+
+        const API = window.location.protocol.startsWith("http")
+            ? ""
+            : (window.location.hostname === "localhost" ? "http://localhost:5000" : "http://127.0.0.1:5000");
+
+        let allUsers = [];
+        let allHistory = [];
+
+
+        // ==========================================
+        // SAFE HTML
+        // ==========================================
+
+        function escapeHTML(value) {
+
+            return String(value ?? "").replace(
+                /[&<>"']/g,
+                character => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                })[character]
+            );
+
+        }
+
+
+        // ==========================================
+        // API REQUEST
+        // ==========================================
+
+        async function apiRequest(endpoint) {
+
+            const response = await fetch(API + endpoint, {
+                method: "GET",
+                credentials: "include"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Request failed");
+            }
+
+            return data;
+
+        }
+
+
+        // ==========================================
+        // ADMIN AUTHENTICATION
+        // ==========================================
+
+        async function checkAdmin(retryCount = 1) {
+
+            try {
+
+                const response = await fetch(API + "/api/me", {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    window.location.replace("index.html?role=admin");
+                    return false;
+                }
+
+                if (!response.ok) {
+                    if (retryCount > 0) {
+                        await new Promise(r => setTimeout(r, 600));
+                        return checkAdmin(retryCount - 1);
+                    }
+                    window.location.replace("index.html?role=admin");
+                    return false;
+                }
+
+                const data = await response.json();
+
+                if (!data.success || !data.user || data.user.role !== "admin") {
+                    window.location.replace("index.html?role=admin");
+                    return false;
+                }
+
+                const aname = data.user.username || "Admin";
+                document.getElementById("adminName").textContent = aname;
+
+                const adminInitial = document.getElementById("adminAvatarInitial");
+                const adminImg = document.getElementById("adminAvatarImg");
+                if (adminInitial) adminInitial.textContent = aname.charAt(0).toUpperCase();
+
+                const savedAvatar = localStorage.getItem("vigil_avatar_" + aname) || data.user.profile_pic;
+                const adminBadge = document.getElementById("adminCameraBadge");
+                if (savedAvatar && adminImg) {
+                    adminImg.src = savedAvatar;
+                    adminImg.style.display = "block";
+                    if (adminInitial) adminInitial.style.display = "none";
+                    if (adminBadge) adminBadge.style.display = "none";
+                } else {
+                    if (adminBadge) adminBadge.style.display = "flex";
+                }
+
+                return true;
+
+            } catch (error) {
+
+                if (retryCount > 0) {
+                    await new Promise(r => setTimeout(r, 600));
+                    return checkAdmin(retryCount - 1);
+                }
+
+                console.warn("Authentication check warning:", error);
+                window.location.replace("index.html?role=admin");
+                return false;
+
+            }
+
+        }
+
+        // Admin Avatar Viewer & Upload Handler
+        const adminAvatar = document.getElementById("adminAvatar");
+        const adminAvatarInput = document.getElementById("adminAvatarInput");
+        const adminAvatarImg = document.getElementById("adminAvatarImg");
+        const adminAvatarInitial = document.getElementById("adminAvatarInitial");
+
+        const adminAvatarModal = document.getElementById("adminAvatarModal");
+        const adminModalBackdrop = document.getElementById("adminModalBackdrop");
+        const adminModalCloseBtn = document.getElementById("adminModalCloseBtn");
+        const adminModalImg = document.getElementById("adminModalImg");
+        const adminModalTitle = document.getElementById("adminModalTitle");
+        const adminAvatarChangeBtn = document.getElementById("adminAvatarChangeBtn");
+        const adminAvatarRemoveBtn = document.getElementById("adminAvatarRemoveBtn");
+
+        function openAdminAvatarViewer() {
+            if (!adminAvatarImg || !adminAvatarImg.src || adminAvatarImg.style.display === "none") {
+                if (adminAvatarInput) adminAvatarInput.click();
+                return;
+            }
+            const aname = (document.getElementById("adminName")?.textContent || "Admin").trim();
+            if (adminModalTitle) adminModalTitle.textContent = aname + "'s Profile";
+            if (adminModalImg) adminModalImg.src = adminAvatarImg.src;
+            if (adminAvatarModal) adminAvatarModal.style.display = "flex";
+        }
+
+        function closeAdminAvatarViewer() {
+            if (adminAvatarModal) adminAvatarModal.style.display = "none";
+        }
+
+        if (adminAvatar) {
+            adminAvatar.addEventListener("click", (e) => {
+                if (e.target.closest("#adminCameraBadge")) {
+                    return;
+                }
+                openAdminAvatarViewer();
+            });
+        }
+
+        const adminCameraBadge = document.getElementById("adminCameraBadge");
+        if (adminCameraBadge && adminAvatarInput) {
+            adminCameraBadge.addEventListener("click", (e) => {
+                e.stopPropagation();
+                adminAvatarInput.click();
+            });
+        }
+
+        if (adminModalCloseBtn) adminModalCloseBtn.addEventListener("click", closeAdminAvatarViewer);
+        if (adminModalBackdrop) adminModalBackdrop.addEventListener("click", closeAdminAvatarViewer);
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && adminAvatarModal && adminAvatarModal.style.display !== "none") {
+                closeAdminAvatarViewer();
+            }
+        });
+
+        if (adminAvatarChangeBtn && adminAvatarInput) {
+            adminAvatarChangeBtn.addEventListener("click", () => adminAvatarInput.click());
+        }
+
+        if (adminAvatarRemoveBtn) {
+            adminAvatarRemoveBtn.addEventListener("click", async () => {
+                if (!confirm("Are you sure you want to remove your profile picture?")) return;
+                if (adminAvatarImg) {
+                    adminAvatarImg.removeAttribute("src");
+                    adminAvatarImg.style.display = "none";
+                }
+                if (adminAvatarInitial) adminAvatarInitial.style.display = "block";
+                const adminBadge = document.getElementById("adminCameraBadge");
+                if (adminBadge) adminBadge.style.display = "flex";
+                const aname = (document.getElementById("adminName")?.textContent || "Admin").trim();
+                localStorage.removeItem("vigil_avatar_" + aname);
+                try {
+                    await apiRequest("/api/user/profile-picture", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ image: "" })
+                    });
+                } catch (err) {}
+                closeAdminAvatarViewer();
+            });
+        }
+
+        if (adminAvatarInput) {
+            adminAvatarInput.addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (!file.type.startsWith("image/")) {
+                    alert("Please select a valid image file.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    const base64 = ev.target.result;
+                    if (adminAvatarImg) {
+                        adminAvatarImg.src = base64;
+                        adminAvatarImg.style.display = "block";
+                    }
+                    if (adminAvatarInitial) adminAvatarInitial.style.display = "none";
+                    const adminBadge = document.getElementById("adminCameraBadge");
+                    if (adminBadge) adminBadge.style.display = "none";
+                    if (adminModalImg) adminModalImg.src = base64;
+                    const aname = (document.getElementById("adminName")?.textContent || "Admin").trim();
+                    localStorage.setItem("vigil_avatar_" + aname, base64);
+                    try {
+                        await apiRequest("/api/user/profile-picture", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ image: base64 })
+                        });
+                    } catch (err) {}
+                    adminAvatarInput.value = "";
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+
+        document.querySelectorAll(".nav-btn").forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                document.querySelectorAll(".nav-btn").forEach(btn => {
+                    btn.classList.remove("active");
+                });
+
+                this.classList.add("active");
+
+                document.querySelectorAll(".section").forEach(section => {
+                    section.classList.remove("active");
+                });
+
+                const page = this.dataset.page;
+
+                document.getElementById(page).classList.add("active");
+
+                const titles = {
+                    overview: "Admin Overview",
+                    users: "Registered Users",
+                    history: "Analysis History"
+                };
+
+                document.getElementById("pageTitle").textContent =
+                    titles[page];
+
+                if (page === "users") loadUsers();
+                if (page === "history") loadHistory();
+
+            });
+
+        });
+
+
+        // ==========================================
+        // STATISTICS
+        // ==========================================
+
+        async function loadStatistics() {
+
+            try {
+
+                const data = await apiRequest("/api/admin/statistics");
+
+                const s = data.statistics;
+
+                document.getElementById("totalUsers").textContent =
+                    s.total_users ?? 0;
+
+                document.getElementById("totalAnalyses").textContent =
+                    s.total_analyses ?? 0;
+
+                document.getElementById("realCount").textContent =
+                    s.real_count ?? 0;
+
+                document.getElementById("fakeCount").textContent =
+                    s.fake_count ?? 0;
+
+                document.getElementById("c0Count").textContent =
+                    s.c0_count ?? 0;
+
+                document.getElementById("c23Count").textContent =
+                    s.c23_count ?? 0;
+
+                document.getElementById("c40Count").textContent =
+                    s.c40_count ?? 0;
+
+            } catch (error) {
+
+                showError(error.message);
+
+            }
+
+        }
+
+
+        // ==========================================
+        // USERS
+        // ==========================================
+
+        async function loadUsers() {
+
+            const table = document.getElementById("usersTable");
+
+            try {
+
+                const data = await apiRequest("/api/admin/users");
+
+                allUsers = (data.users || []).map((user, idx) => ({
+                    ...user,
+                    display_id: idx + 1
+                }));
+
+                renderUsers(allUsers);
+
+            } catch (error) {
+
+                table.innerHTML = `
+            <tr><td colspan="6" class="empty">
+                ${escapeHTML(error.message)}
+            </td></tr>
+        `;
+
+            }
+
+        }
+
+
+        function renderUsers(users) {
+
+            const table = document.getElementById("usersTable");
+
+            if (!users.length) {
+
+                table.innerHTML = `
+            <tr><td colspan="6" class="empty">
+                No registered users found.
+            </td></tr>
+        `;
+
+                return;
+
+            }
+
+            table.innerHTML = users.map((user, idx) => `
+
+        <tr>
+            <td>${user.display_id || (idx + 1)}</td>
+            <td>${escapeHTML(user.username)}</td>
+            <td>${escapeHTML(user.email)}</td>
+            <td>${escapeHTML(user.role)}</td>
+            <td>
+                <span class="status ${user.is_active ? "active" : ""}">
+                    ${user.is_active ? "Active" : "Inactive"}
+                </span>
+            </td>
+            <td>${escapeHTML(user.created_at || "-")}</td>
+        </tr>
+
+    `).join("");
+
+        }
+
+
+        // ==========================================
+        // USER SEARCH
+        // ==========================================
+
+        document.getElementById("userSearch").addEventListener(
+            "input",
+            function () {
+
+                const search = this.value.toLowerCase();
+
+                const filtered = allUsers.filter(user =>
+
+                    String(user.username).toLowerCase().includes(search) ||
+                    String(user.email).toLowerCase().includes(search)
+
+                );
+
+                renderUsers(filtered);
+
+            }
+        );
+
+
+        // ==========================================
+        // ALL ANALYSIS HISTORY
+        // ==========================================
+
+        async function loadHistory() {
+
+            const table = document.getElementById("historyTable");
+
+            try {
+
+                const data = await apiRequest("/api/admin/history");
+
+                allHistory = data.history || [];
+
+                renderHistory(allHistory);
+
+            } catch (error) {
+
+                table.innerHTML = `
+            <tr><td colspan="8" class="empty">
+                ${escapeHTML(error.message)}
+            </td></tr>
+        `;
+
+            }
+
+        }
+
+
+        function renderHistory(records) {
+
+            const table = document.getElementById("historyTable");
+
+            if (!records.length) {
+
+                table.innerHTML = `
+            <tr><td colspan="8" class="empty">
+                No analysis records available.
+            </td></tr>
+        `;
+
+                return;
+
+            }
+
+            table.innerHTML = records.map(record => `
+
+        <tr>
+            <td>${escapeHTML(record.analysis_id)}</td>
+            <td>${escapeHTML(record.username || "-")}</td>
+            <td>${escapeHTML(record.email || "-")}</td>
+            <td>${escapeHTML(record.video_name)}</td>
+            <td>${escapeHTML(record.compression_level || "-")}</td>
+            <td>${escapeHTML(record.prediction || "Not analyzed")}</td>
+            <td>${escapeHTML(record.analysis_status || "-")}</td>
+            <td>${escapeHTML(record.analyzed_at || "-")}</td>
+        </tr>
+
+    `).join("");
+
+        }
+
+
+        // ==========================================
+        // HISTORY SEARCH
+        // ==========================================
+
+        document.getElementById("historySearch").addEventListener(
+            "input",
+            function () {
+
+                const search = this.value.toLowerCase();
+
+                const filtered = allHistory.filter(record =>
+
+                    String(record.username || "").toLowerCase().includes(search) ||
+                    String(record.email || "").toLowerCase().includes(search) ||
+                    String(record.video_name || "").toLowerCase().includes(search) ||
+                    String(record.compression_level || "").toLowerCase().includes(search)
+
+                );
+
+                renderHistory(filtered);
+
+            }
+        );
+
+
+        // ==========================================
+        // RECENT HISTORY
+        // ==========================================
+
+        async function loadRecentHistory() {
+
+            const table = document.getElementById("recentHistory");
+
+            try {
+
+                const data = await apiRequest("/api/admin/history");
+
+                const records = (data.history || []).slice(0, 5);
+
+                if (!records.length) {
+
+                    table.innerHTML = `
+                <tr><td colspan="6" class="empty">
+                    No analysis records available.
+                </td></tr>
+            `;
+
+                    return;
+
+                }
+
+                table.innerHTML = records.map(record => `
+
+            <tr>
+                <td>${escapeHTML(record.analysis_id)}</td>
+                <td>${escapeHTML(record.username || "-")}</td>
+                <td>${escapeHTML(record.video_name)}</td>
+                <td>${escapeHTML(record.compression_level || "-")}</td>
+                <td>${escapeHTML(record.prediction || "Not analyzed")}</td>
+                <td>${escapeHTML(record.analysis_status || "-")}</td>
+            </tr>
+
+        `).join("");
+
+            } catch (error) {
+
+                table.innerHTML = `
+            <tr><td colspan="6" class="empty">
+                ${escapeHTML(error.message)}
+            </td></tr>
+        `;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // ERROR MESSAGE
+        // ==========================================
+
+        function showError(message) {
+
+            document.getElementById("errorMessage").textContent =
+                message;
+
+        }
+
+
+        // ==========================================
+        // LOGOUT
+        // ==========================================
+
+        document.getElementById("logoutButton").addEventListener(
+            "click",
+            async function () {
+
+                try {
+
+                    await fetch(API + "/api/logout", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ role: "admin" })
+                    });
+
+                } catch (error) {
+
+                    console.error(error);
+
+                }
+
+                localStorage.removeItem("vigilUserName");
+                localStorage.removeItem("vigilUserEmail");
+                localStorage.removeItem("vigilUserRole");
+
+                window.location.replace("index.html?role=admin");
+
+            }
+        );
+
+
+        // ==========================================
+        // START DASHBOARD
+        // ==========================================
+
+        async function startDashboard() {
+
+            const authorized = await checkAdmin();
+
+            if (!authorized) return;
+
+            await Promise.all([
+                loadStatistics(),
+                loadUsers(),
+                loadRecentHistory()
+            ]);
+
+        }
+
+        startDashboard();
+
+    </script>
+
+</body>
+
+</html>

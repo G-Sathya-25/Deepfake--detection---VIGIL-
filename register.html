@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIGIL | Create Account</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+:root {
+    --green: #00f477;
+    --muted: #9ba99f;
+    --border: rgba(0,244,119,.25);
+}
+
+body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    color: #f4fff8;
+    background: radial-gradient(circle at 15% 30%, #10351f, transparent 42%), #050907;
+}
+
+.card {
+    width: 100%;
+    max-width: 470px;
+    padding: 38px 34px;
+    background: #080e0a;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: 0 20px 70px #0009;
+}
+
+.brand {
+    text-align: center;
+    color: var(--green);
+    font-weight: bold;
+    letter-spacing: 3px;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 27px;
+}
+
+.group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    color: #bac8bf;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    height: 48px;
+    padding: 0 13px;
+    background: #090e0b;
+    border: 1px solid #48534c;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px #00f4771a;
+}
+
+button {
+    width: 100%;
+    height: 49px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(#00ed68, #00a943);
+    color: #031409;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+button:hover {
+    box-shadow: 0 0 20px #00f47755;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    margin-top: 14px;
+    padding: 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.message.show {
+    display: block;
+}
+
+.error {
+    background: #2a1515;
+    color: #ffaaaa;
+    border: 1px solid #663333;
+}
+
+.success {
+    background: #10291a;
+    color: #8cffb5;
+    border: 1px solid #176a37;
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 22px;
+}
+
+a {
+    color: var(--green);
+    text-decoration: none;
+}
+
+.note {
+    margin-top: 20px;
+    color: #829389;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<main class="card">
+
+    <div class="brand">VIGIL · VIDEO FORENSICS</div>
+
+    <h1>Create Account</h1>
+
+    <p class="subtitle">
+        Register to access your video analysis dashboard
+    </p>
+
+    <form id="registerForm">
+
+        <div class="group">
+            <label for="fullName">Full Name</label>
+            <input
+                id="fullName"
+                type="text"
+                placeholder="Enter your full name"
+                required
+                minlength="2"
+            >
+        </div>
+
+        <div class="group">
+            <label for="email">Email Address</label>
+            <input
+                id="email"
+                type="email"
+                placeholder="Enter your email"
+                required
+            >
+        </div>
+
+        <div class="group">
+            <label for="password">Password</label>
+            <input
+                id="password"
+                type="password"
+                placeholder="Create a password (minimum 8 characters)"
+                required
+                minlength="8"
+            >
+        </div>
+
+        <div class="group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+                id="confirmPassword"
+                type="password"
+                placeholder="Re-enter your password"
+                required
+                minlength="8"
+            >
+        </div>
+
+        <button type="submit" id="registerButton">
+            Create Account →
+        </button>
+
+        <div class="message" id="message" role="alert"></div>
+
+    </form>
+
+    <div class="footer">
+        Already have an account?
+        <a href="index.html">Login</a>
+    </div>
+
+    <p class="note">
+        Your registration details are securely sent to the backend.
+        Passwords are stored as hashes in the database.
+    </p>
+
+</main>
+
+<script>
+
+const API_URL = window.location.protocol.startsWith("http")
+    ? ""
+    : (window.location.hostname === "localhost" ? "http://localhost:5000" : "http://127.0.0.1:5000");
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const registerButton = document.getElementById("registerButton");
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!form.reportValidity()) {
+        return;
+    }
+
+    const name = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+
+        message.textContent = "Passwords do not match.";
+        message.className = "message show error";
+
+        return;
+    }
+
+    registerButton.disabled = true;
+    registerButton.textContent = "Creating Account...";
+
+    message.className = "message";
+    message.textContent = "";
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/api/register",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    username: name,
+                    email: email,
+                    password: password
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(data.message || "Registration failed.");
+        }
+
+        message.textContent =
+            "Account created successfully! Redirecting to login...";
+
+        message.className = "message show success";
+
+        form.reset();
+
+        setTimeout(function() {
+            window.location.href = "./index.html";
+        }, 1500);
+
+    } catch (error) {
+
+        message.textContent =
+            error.message === "Failed to fetch"
+            ? "Cannot connect to the server. Start your Flask backend and try again."
+            : error.message;
+
+        message.className = "message show error";
+
+    } finally {
+
+        registerButton.disabled = false;
+        registerButton.textContent = "Create Account →";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

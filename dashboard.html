@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>VIGIL | Deepfake Forensic Dashboard</title>
+
+    <style>
+        :root {
+            --green: #00ff91;
+            --bg: #020a08;
+            --panel: #061611;
+            --panel2: #0a2017;
+            --border: #14543b;
+            --muted: #9bb8aa;
+            --red: #ff454f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: #edfff5;
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 190px;
+            flex-shrink: 0;
+            background: #020d09;
+            border-right: 1px solid var(--border);
+            padding: 18px 12px;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 12px 0 22px;
+            border-bottom: 1px solid #123b2b;
+            margin-bottom: 22px;
+        }
+
+        .logo-icon {
+            font-size: 37px;
+            color: var(--green);
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            color: var(--green);
+            letter-spacing: 2px;
+        }
+
+        .logo p {
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: 1px;
+        }
+
+        .menu-title {
+            font-size: 10px;
+            color: #688b79;
+            letter-spacing: 2px;
+            margin: 0 10px 12px;
+        }
+
+        .nav {
+            display: block;
+            padding: 12px 10px;
+            margin-bottom: 8px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            color: #c2d8cb;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .nav:hover,
+        .nav.active {
+            background: #00ff8818;
+            border-color: #00ff8850;
+            color: var(--green);
+        }
+
+        .side-bottom {
+            margin-top: auto
+        }
+
+        .connection {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px;
+            margin-bottom: 12px;
+            font-size: 11px;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            margin-right: 6px;
+        }
+
+        .logout {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #713137;
+            border-radius: 8px;
+            background: #1c0b0d;
+            color: #ff7777;
+            cursor: pointer;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 22px 25px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .topbar h2 {
+            font-size: 25px
+        }
+
+        .topbar h2 span {
+            color: var(--green)
+        }
+
+        .topbar p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .user-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-pill {
+            padding: 10px 14px;
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--green);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 44px;
+            box-sizing: border-box;
+            white-space: nowrap;
+        }
+
+        .profile-circle-wrap {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--green);
+            background: linear-gradient(135deg, #0e2b1b, #04140b);
+            box-shadow: 0 0 14px rgba(0, 244, 119, .28);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all .25s ease;
+            user-select: none;
+        }
+
+        .profile-circle-wrap:hover {
+            transform: scale(1.08);
+            border-color: #55ff9f;
+            box-shadow: 0 0 20px rgba(0, 244, 119, .5);
+        }
+
+        .profile-circle-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-circle-initial {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--green);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-camera-badge {
+            position: absolute;
+            bottom: -3px;
+            right: -3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #050e09;
+            border: 1.5px solid var(--green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+            transition: all .2s ease;
+        }
+
+        .profile-camera-badge svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .profile-circle-wrap:hover .profile-camera-badge {
+            background: var(--green);
+            color: #031409;
+            transform: scale(1.15);
+        }
+
+        /* AVATAR VIEWER MODAL */
+        .avatar-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .avatar-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 10, 6, 0.85);
+            backdrop-filter: blur(8px);
+            animation: fadeInModal .2s ease;
+        }
+
+        .avatar-modal-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 400px;
+            background: #06130c;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .85), 0 0 35px rgba(0, 244, 119, .18);
+            animation: popInModal .25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+
+        @keyframes fadeInModal {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes popInModal {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .avatar-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .avatar-modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .avatar-modal-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 26px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 4px;
+            transition: color .2s;
+        }
+
+        .avatar-modal-close:hover {
+            color: #ffffff;
+        }
+
+        .avatar-modal-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0 22px;
+        }
+
+        .avatar-modal-photo {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--green);
+            box-shadow: 0 0 25px rgba(0, 244, 119, .35);
+            background: #030805;
+        }
+
+        .avatar-modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .avatar-action-btn {
+            flex: 1;
+            height: 42px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all .2s;
+        }
+
+        .avatar-action-btn.primary {
+            background: linear-gradient(135deg, #00ed68, #00a943);
+            border: none;
+            color: #031409;
+        }
+
+        .avatar-action-btn.primary:hover {
+            box-shadow: 0 0 16px rgba(0, 244, 119, .45);
+            transform: translateY(-1px);
+        }
+
+        .avatar-action-btn.secondary {
+            background: #121c15;
+            border: 1px solid #283a2e;
+            color: #e57373;
+        }
+
+        .avatar-action-btn.secondary:hover {
+            background: #251214;
+            border-color: #632a2a;
+            color: #ff9999;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 16px;
+            background: linear-gradient(110deg, #09271b, #06130e);
+            border: 1px solid #126340;
+            border-radius: 11px;
+        }
+
+        .stat-icon {
+            font-size: 25px;
+            color: var(--green);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #b4cabe;
+        }
+
+        .stat-value {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--green);
+            margin-top: 4px;
+        }
+
+        .stat small {
+            font-size: 10px;
+            color: #78998a;
+        }
+
+        .panel {
+            padding: 17px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #071a13, #04100c);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            min-width: 0;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 750;
+            margin-bottom: 12px;
+        }
+
+        .panel-title span {
+            color: var(--green)
+        }
+
+        .desc {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .upload-area {
+            min-height: 160px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 26px 20px;
+            border: 2px dashed #286348;
+            border-radius: 12px;
+            background: #00ff8807;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .upload-area:hover,
+        .upload-area.drag {
+            border-color: var(--green);
+            background: #00ff8814;
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            color: var(--green);
+        }
+
+        .upload-area h3 {
+            font-size: 15px;
+            margin: 10px 0 6px;
+        }
+
+        .upload-area p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .browse {
+            display: inline-block;
+            padding: 9px 24px;
+            margin-top: 12px;
+            background: var(--green);
+            border-radius: 6px;
+            color: #00190d;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        #videoInput {
+            display: none
+        }
+
+        .upload-actions {
+            display: flex;
+            gap: 14px;
+            margin-top: 16px;
+            width: 100%;
+        }
+
+        .upload-actions .primary,
+        .upload-actions .secondary {
+            flex: 1;
+            margin-top: 0;
+            height: 46px;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px;
+            background: #06120d;
+            border: 1px solid #286348;
+            border-radius: 7px;
+            color: white;
+        }
+
+        button {
+            font-family: inherit
+        }
+
+        .primary,
+        .secondary,
+        .download {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 11px;
+        }
+
+        .primary {
+            background: linear-gradient(90deg, #00d978, #00ff91);
+            border: 0;
+            color: #00190d;
+            font-weight: 800;
+        }
+
+        .secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .download {
+            background: linear-gradient(90deg, #087b4b, #00c978);
+            border: 1px solid var(--green);
+            color: white;
+            font-weight: 800;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .video-preview {
+            display: none;
+            margin-top: 14px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .video-preview video {
+            width: 100%;
+            max-height: 250px;
+            background: #000;
+            border-radius: 7px;
+        }
+
+        .video-meta {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .meta-item {
+            background: var(--panel2);
+            border-radius: 7px;
+            padding: 9px;
+            min-width: 0;
+        }
+
+        .meta-item span {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .meta-item strong {
+            display: block;
+            font-size: 11px;
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            display: none;
+            padding: 11px;
+            margin-top: 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .notice.show {
+            display: block
+        }
+
+        .notice.error {
+            background: #321416;
+            border: 1px solid #80343a;
+            color: #ffaaaa;
+        }
+
+        .notice.success {
+            background: #0b2b1b;
+            border: 1px solid #286b47;
+            color: #a5ffca;
+        }
+
+        .notice.info {
+            background: #11261d;
+            border: 1px solid #286348;
+            color: #bcebd0;
+        }
+
+        .results {
+            border-color: #00a85e
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1.25fr .95fr;
+            gap: 11px;
+        }
+
+        .result-box {
+            background: #03120d;
+            border: 1px solid #14533b;
+            border-radius: 9px;
+            padding: 13px;
+            min-width: 0;
+        }
+
+        .box-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 750;
+            color: #e6f4ec;
+            margin-bottom: 12px;
+        }
+
+        .box-heading span {
+            color: var(--green)
+        }
+
+        .verdict {
+            display: inline-block;
+            padding: 10px 12px;
+            background: #15241c;
+            border: 1px solid #41634f;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .verdict.fake {
+            background: #351417;
+            border-color: #b93d45;
+            color: #ff7777;
+        }
+
+        .verdict.real {
+            background: #0a2a1b;
+            border-color: #16834e;
+            color: var(--green);
+        }
+
+        .verdict.compression {
+            background: #0e291b;
+            border-color: #00e575;
+            color: var(--green);
+        }
+
+        .confidence-value {
+            margin-top: 7px;
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .result-details {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 2;
+        }
+
+        .result-details strong {
+            float: right;
+            color: white;
+        }
+
+        .accuracy-bar {
+            height: 8px;
+            margin-top: 10px;
+            background: #1b3026;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .accuracy-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--green);
+            transition: width .5s;
+        }
+
+        .frame-section {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+            align-items: start;
+        }
+
+        .frame-list {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .frame-card {
+            min-width: 0;
+            background: #081c14;
+            border: 1px solid #16804c;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .frame-card img {
+            display: block;
+            width: 100%;
+            height: 85px;
+            object-fit: cover;
+            background: #10251a;
+        }
+
+        .frame-placeholder {
+            height: 85px;
+            display: grid;
+            place-items: center;
+            background: #10251a;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .frame-label {
+            padding: 7px 5px;
+            font-size: 10px;
+            text-align: center;
+            color: #b8d0c1;
+        }
+
+        .frame-label strong {
+            display: block;
+            color: var(--green);
+            margin-bottom: 3px;
+        }
+
+        .gradcam-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .gradcam-card {
+            min-width: 0;
+            padding: 8px;
+            border: 1px solid #1b5039;
+            border-radius: 8px;
+            background: #091b14;
+            text-align: center;
+        }
+
+        .gradcam-image {
+            min-height: 115px;
+            display: grid;
+            place-items: center;
+            background: #10251b;
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 11px;
+            overflow: hidden;
+        }
+
+        .gradcam-image img {
+            width: 100%;
+            max-height: 210px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .gradcam-card p {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .pending {
+            grid-column: 1/-1;
+            padding: 18px;
+            text-align: center;
+            border: 1px dashed #286348;
+            border-radius: 8px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .method-info {
+            margin-top: 12px;
+            font-size: 11px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .history-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #173d2c;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .history-row strong {
+            color: white
+        }
+
+        .footer {
+            text-align: center;
+            color: #668273;
+            font-size: 10px;
+            padding: 15px;
+        }
+
+        @media(max-width:1100px) {
+            .result-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .frame-section {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:800px) {
+            .sidebar {
+                width: 165px
+            }
+
+            .main {
+                padding: 15px
+            }
+
+            .upload-config {
+                grid-template-columns: 1fr
+            }
+
+            .config {
+                border-left: 0;
+                border-top: 1px solid var(--border);
+                padding: 15px 0 0;
+            }
+        }
+
+        @media(max-width:600px) {
+            .layout {
+                display: block
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .side-bottom {
+                margin-top: 12px
+            }
+
+            .nav {
+                display: inline-block;
+                padding: 9px;
+            }
+
+            .main {
+                padding: 12px
+            }
+
+            .stats,
+            .result-grid {
+                grid-template-columns: 1fr
+            }
+
+            .frame-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .video-meta {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">⬡</div>
+                <h1>VIGIL</h1>
+                <p>DEEPFAKE VIDEO DETECTION</p>
+            </div>
+
+            <div class="menu-title">MAIN MENU</div>
+
+            <a class="nav active" href="#dashboard">⌂ Dashboard</a>
+            <a class="nav" href="#upload">⇧ Upload Video</a>
+            <a class="nav" href="#results">▥ Analysis Results</a>
+            <a class="nav" href="#reportSection">📄 Forensic Report</a>
+            <a class="nav" href="#history">▤ Analysis History</a>
+
+            <div class="side-bottom">
+                <div class="connection">
+                    <span class="dot"></span> Python Backend
+                    <div id="connectionStatus">Checking...</div>
+                </div>
+                <button class="logout" id="logoutBtn">
+                    ⏻ Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="main" id="dashboard">
+
+            <header class="topbar">
+                <div>
+                    <h2>Detection <span>Dashboard</span></h2>
+                    <p>Compression-Robust Deepfake Video Detection System</p>
+                </div>
+
+                <div class="user-profile-header">
+                    <div class="user-pill">
+                        <span>● Welcome</span>
+                        <strong id="username">User</strong>
+                    </div>
+
+                    <div class="profile-circle-wrap" id="profileCircleWrap"
+                        title="Click to view or upload profile picture">
+                        <img id="userAvatarImg" src="" alt="Profile" class="profile-circle-img" style="display:none;">
+                        <div id="userAvatarInitial" class="profile-circle-initial">U</div>
+                        <div class="profile-camera-badge" id="profileCameraBadge" title="Upload / change profile photo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg>
+                        </div>
+                        <input type="file" id="profilePicInput" accept="image/png, image/jpeg, image/jpg, image/webp"
+                            style="display:none;">
+                    </div>
+                </div>
+            </header>
+
+            <!-- PROFILE PICTURE VIEWER MODAL -->
+            <div class="avatar-modal" id="avatarViewerModal" style="display:none;">
+                <div class="avatar-modal-backdrop" id="avatarModalBackdrop"></div>
+                <div class="avatar-modal-card">
+                    <div class="avatar-modal-header">
+                        <div class="avatar-modal-title">
+                            <span>👤</span> <span id="avatarModalName">User Profile</span>
+                        </div>
+                        <button type="button" class="avatar-modal-close" id="avatarModalCloseBtn" aria-label="Close"
+                            title="Close">&times;</button>
+                    </div>
+
+                    <div class="avatar-modal-body">
+                        <img id="avatarModalImg" src="" alt="Profile Picture" class="avatar-modal-photo">
+                    </div>
+
+                    <div class="avatar-modal-footer">
+                        <button type="button" class="avatar-action-btn secondary" id="avatarRemoveBtn">
+                            🗑 Remove
+                        </button>
+                        <button type="button" class="avatar-action-btn primary" id="avatarChangeBtn">
+                            📷 Change Photo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <section class="stats">
+                <div class="stat">
+                    <div class="stat-icon">▣</div>
+                    <div>
+                        <div class="stat-label">Forgery Classification</div>
+                        <div class="stat-value">REAL / FAKE</div>
+                        <small>Video-level prediction</small>
+                    </div>
+                </div>
+
+                <div class="stat" style="cursor:pointer;"
+                    onclick="document.getElementById('reportSection') ? document.getElementById('reportSection').scrollIntoView({behavior:'smooth'}) : null">
+                    <div class="stat-icon">📄</div>
+                    <div>
+                        <div class="stat-label">Forensic Report</div>
+                        <div class="stat-value">PDF Visualization</div>
+                        <small>Evidence &amp; Grad-CAM report</small>
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-icon">▱</div>
+                    <div>
+                        <div class="stat-label">Compression Levels</div>
+                        <div class="stat-value">C0 / C23 / C40</div>
+                        <small>Auto-predicted classification</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" id="upload">
+                <div class="panel-title">
+                    <span>⇧</span> Upload Video
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">☁</div>
+                    <h3>Drag & Drop Video Here</h3>
+                    <p>Or select a video from your computer</p>
+                    <p>MP4, MOV, AVI, MKV, WEBM | Up to 100 MB</p>
+                    <span class="browse">Browse Video</span>
+                </div>
+
+                <input type="file" id="videoInput" accept=".mp4,.mov,.avi,.mkv,.webm">
+
+                <div class="upload-actions">
+                    <button class="primary" id="analyzeBtn" disabled>
+                        ▷ Analyze Video
+                    </button>
+
+                    <button class="secondary" id="resetBtn">
+                        ↻ Reset Selection
+                    </button>
+                </div>
+
+                <div class="video-preview" id="videoPreviewSection">
+                    <div class="panel-title">Selected Video Preview</div>
+
+                    <video id="videoPreview" controls></video>
+
+                    <div class="video-meta">
+                        <div class="meta-item">
+                            <span>Video Name</span>
+                            <strong id="fileName">--</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>Duration</span>
+                            <strong id="fileDuration">--</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>File Size</span>
+                            <strong id="fileSize">--</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notice" id="uploadNotice"></div>
+                <div class="notice" id="analysisNotice"></div>
+            </section>
+
+            <section class="panel results" id="results">
+                <div class="panel-title">
+                    <span>▥</span> Analysis Results
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-box">
+                        <div class="panel-title">
+                            <span>◈</span> Task 1 : Forgery Detection Result
+                        </div>
+
+                        <div class="verdict" id="predictionValue">
+                            Awaiting Analysis
+                        </div>
+
+                        <div class="result-details" style="margin-top:12px">
+                            Prediction Confidence
+                        </div>
+
+                        <div class="confidence-value" id="confidenceValue">
+                            --
+                        </div>
+
+                        <div class="accuracy-bar">
+                            <div class="accuracy-fill" id="predictionFill" style="width:0%"></div>
+                        </div>
+
+                        <p class="result-details" id="predictionDescription" style="margin-top:9px">
+                            Deepfake forgery classification confidence.
+                        </p>
+                    </div>
+
+                    <div class="result-box">
+                        <div class="panel-title">
+                            <span>▱</span> Task 2 : Compression Level Detection
+                        </div>
+
+                        <div class="verdict" id="compressionLevelVerdict">
+                            Pending
+                        </div>
+
+                        <div class="result-details" style="margin-top:12px">
+                            Prediction Confidence
+                        </div>
+
+                        <div class="confidence-value" id="compressionConfidenceValue">
+                            --
+                        </div>
+
+                        <div class="accuracy-bar">
+                            <div class="accuracy-fill" id="compressionFill" style="width:0%"></div>
+                        </div>
+
+                        <p class="result-details" id="compressionDescription" style="margin-top:9px">
+                            Native-resolution DCT frequency prediction.
+                        </p>
+                    </div>
+
+                    <div class="result-box">
+                        <div class="panel-title">
+                            <span>▣</span> Video Details
+                        </div>
+
+                        <div class="result-details">
+                            Duration
+                            <strong id="detailDuration">--</strong>
+                        </div>
+
+                        <div class="result-details">
+                            Total Frames
+                            <strong id="detailFrames">--</strong>
+                        </div>
+
+                        <div class="result-details">
+                            Sampled Frames
+                            <strong id="detailSamples">--</strong>
+                        </div>
+
+                        <div class="result-details">
+                            Predicted Compression
+                            <strong id="detailPredCompression">--</strong>
+                        </div>
+
+                        <div class="result-details">
+                            Analysis ID
+                            <strong id="detailId">--</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="frame-section">
+                    <div class="result-box">
+                        <div class="panel-title">
+                            <span>▥</span> Extracted Video Frames
+                        </div>
+
+                        <p class="desc">
+                            Sampled frames with source-video timestamps.
+                            The classification applies to the complete video.
+                        </p>
+
+                        <div class="frame-list" id="frameList">
+                            <p class="pending">
+                                Analyze a video to display extracted frames.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="result-box">
+                        <div class="panel-title">
+                            <span>◉</span> Model Attribution Visualization
+                        </div>
+
+                        <p class="desc">
+                            Visual sensitivity explanation when generated
+                            by the trained model.
+                        </p>
+
+                        <div class="gradcam-grid" id="gradcamList">
+                            <p class="pending">
+                                Attribution not generated yet.
+                            </p>
+                        </div>
+
+                        <p class="method-info" id="attributionStatus">
+                            Awaiting analysis.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="result-box" style="margin-top:12px" id="timelineBox">
+                    <div class="panel-title">
+                        <span>◔</span> Task 3 : Forgery Timeline (Temporal Localization)
+                    </div>
+
+                    <p class="desc" id="timelineDecision">Awaiting analysis.</p>
+
+                    <!-- Visual Segment Track Bar -->
+                    <div style="margin:12px 0 10px 0">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+                            <span style="font-size:11px;color:var(--muted);font-weight:700">Chronological Video Timeline
+                                Track:</span>
+                            <div style="display:flex;gap:12px;font-size:10px;align-items:center;flex-wrap:wrap">
+                                <span style="display:inline-flex;align-items:center;gap:4px">
+                                    <span
+                                        style="display:inline-block;width:10px;height:10px;background:#00ff91;border-radius:2px"></span>
+                                    Authentic (&lt;40%)
+                                </span>
+                                <span style="display:inline-flex;align-items:center;gap:4px">
+                                    <span
+                                        style="display:inline-block;width:10px;height:10px;background:#ff454f;border-radius:2px"></span>
+                                    Suspicious (&ge;40%)
+                                </span>
+                                <span
+                                    style="display:inline-flex;align-items:center;gap:4px;color:#ff7777;font-weight:700">
+                                    - - - Threshold (40%)
+                                </span>
+                            </div>
+                        </div>
+                        <div id="timelineTrack"
+                            style="display:flex;height:14px;width:100%;background:#112219;border-radius:5px;overflow:hidden;border:1px solid #1c3c2b">
+                            <div
+                                style="width:100%;display:flex;align-items:center;justify-content:center;color:#678776;font-size:10px">
+                                Awaiting video analysis</div>
+                        </div>
+                    </div>
+
+                    <canvas id="timelineCanvas"
+                        style="width:100%;height:200px;background:#07120d;border:1px solid #1c3c2b;border-radius:10px"></canvas>
+
+                    <p class="method-info" id="timelineSegments" style="margin-top:10px">Awaiting analysis.</p>
+
+                    <!-- Window-by-window breakdown cards -->
+                    <div id="timelineBreakdown"
+                        style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px">
+                    </div>
+
+                    <p class="method-info" style="margin-top:10px">
+                        Temporal localization scores overlapping video windows. Segments with P(Fake) &ge; 40% are
+                        flagged as suspicious manipulation.
+                    </p>
+                </div>
+
+                <div class="result-box" style="margin-top:12px" id="reasonsBox">
+                    <div class="panel-title">
+                        <span>◎</span> Reasons / Evidence
+                    </div>
+
+                    <ul id="reasonsList" class="desc" style="padding-left:18px;line-height:1.7"></ul>
+                </div>
+
+            </section>
+
+            <section class="panel" id="reportSection">
+                <div class="panel-title">
+                    <span>📄</span> Forensic Report
+                </div>
+
+                <p class="desc">
+                    Comprehensive multi-page forensic documentation including video authenticity verdict, compression
+                    detection statistics, extracted frames, and Grad-CAM visual evidence.
+                </p>
+
+                <div class="result-box">
+                    <div class="panel-title">
+                        <span>▤</span> Export Evidence PDF
+                    </div>
+
+                    <p class="desc">
+                        Download the detailed three-page forensic report generated from backend model attribution, frame
+                        timeline, and frequency analysis.
+                    </p>
+
+                    <button class="download" id="downloadReport" disabled>
+                        ↓ Download Forensic PDF Report
+                    </button>
+
+                    <p class="method-info" id="reportStatus" style="margin-top:10px">
+                        Analyze a video to enable PDF download.
+                    </p>
+                </div>
+            </section>
+
+            <section class="panel" id="history">
+                <div class="panel-title">
+                    <span>▤</span> Recent Analysis History
+                </div>
+
+                <div id="historyList">
+                    <p class="desc">Loading history...</p>
+                </div>
+
+                <button class="secondary" id="refreshHistory">
+                    ↻ Refresh History
+                </button>
+            </section>
+
+            <footer class="footer">
+                VIGIL DEEPFAKE VIDEO FORENSICS SYSTEM | FINAL YEAR PROJECT
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        "use strict";
+
+        const API_URL = window.location.protocol.startsWith("http")
+            ? ""
+            : (window.location.hostname === "localhost" ? "http://localhost:5000" : "http://127.0.0.1:5000");
+
+        const $ = id => document.getElementById(id);
+
+        const input = $("videoInput");
+        const uploadArea = $("uploadArea");
+        const preview = $("videoPreview");
+        const analyzeBtn = $("analyzeBtn");
+        const downloadButton = $("downloadReport");
+
+        let selectedFile = null;
+        let objectURL = null;
+        let currentAnalysisId = null;
+        let isAnalyzing = false;
+
+        // Navigation active state
+        document.querySelectorAll(".sidebar .nav").forEach(link => {
+            link.addEventListener("click", () => {
+                document.querySelectorAll(".sidebar .nav").forEach(n => n.classList.remove("active"));
+                link.classList.add("active");
+            });
+        });
+
+
+        // ========================================
+        // HELPERS
+        // ========================================
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(
+                /[&<>"']/g,
+                char => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                })[char]
+            );
+        }
+
+        function apiImageURL(path) {
+            if (!path || typeof path !== "string") {
+                return null;
+            }
+
+            if (
+                path.startsWith("/api/analysis/")
+                && !path.startsWith("//")
+            ) {
+                return API_URL + path;
+            }
+
+            if (path.startsWith(API_URL + "/api/analysis/")) {
+                return path;
+            }
+
+            return null;
+        }
+
+        function showNotice(id, text, type = "info") {
+            const element = $(id);
+            element.textContent = text;
+            element.className = "notice show " + type;
+        }
+
+        function clearNotice(id) {
+            $(id).textContent = "";
+            $(id).className = "notice";
+        }
+
+        function formatSize(bytes) {
+            return (bytes / 1048576).toFixed(2) + " MB";
+        }
+
+        function percent(value) {
+            if (value === null || value === undefined) {
+                return null;
+            }
+
+            const number = parseFloat(String(value).replace("%", ""));
+
+            return Number.isFinite(number) ? number : null;
+        }
+
+
+        // ========================================
+        // LOGIN
+        // ========================================
+
+        async function checkLogin(retryCount = 1) {
+            try {
+                const response = await fetch(
+                    API_URL + "/api/profile",
+                    { credentials: "include" }
+                );
+
+                if (response.status === 401 || response.status === 403) {
+                    location.href = "index.html";
+                    return false;
+                }
+
+                if (!response.ok) {
+                    if (retryCount > 0) {
+                        await new Promise(r => setTimeout(r, 600));
+                        return checkLogin(retryCount - 1);
+                    }
+                    location.href = "index.html";
+                    return false;
+                }
+
+                const data = await response.json();
+
+                if (!data.success || !data.user) {
+                    location.href = "index.html";
+                    return false;
+                }
+
+                if (data.user.role === "admin") {
+                    location.href = "admin.html";
+                    return false;
+                }
+
+                const uname = (data.user.username || "User").trim();
+                $("username").textContent = uname;
+
+                // Load Profile Picture & Initial
+                const initialEl = $("userAvatarInitial");
+                const imgEl = $("userAvatarImg");
+
+                if (initialEl) {
+                    initialEl.textContent = uname.charAt(0).toUpperCase();
+                }
+
+                const savedAvatar = localStorage.getItem("vigil_avatar_" + uname) || data.user.profile_pic;
+                const cameraBadge = $("profileCameraBadge");
+                if (savedAvatar && imgEl) {
+                    imgEl.src = savedAvatar;
+                    imgEl.style.display = "block";
+                    if (initialEl) initialEl.style.display = "none";
+                    if (cameraBadge) cameraBadge.style.display = "none";
+                } else {
+                    if (cameraBadge) cameraBadge.style.display = "flex";
+                }
+
+                return true;
+
+            } catch (error) {
+                if (retryCount > 0) {
+                    await new Promise(r => setTimeout(r, 600));
+                    return checkLogin(retryCount - 1);
+                }
+                console.warn("User session check warning:", error);
+                location.href = "index.html";
+                return false;
+            }
+        }
+
+
+        // ========================================
+        // PROFILE PICTURE VIEWER & UPLOADER
+        // ========================================
+
+        const profileCircleWrap = $("profileCircleWrap");
+        const profileCameraBadge = $("profileCameraBadge");
+        const profilePicInput = $("profilePicInput");
+        const userAvatarImg = $("userAvatarImg");
+        const userAvatarInitial = $("userAvatarInitial");
+
+        // Avatar Viewer Modal Elements
+        const avatarViewerModal = $("avatarViewerModal");
+        const avatarModalBackdrop = $("avatarModalBackdrop");
+        const avatarModalCloseBtn = $("avatarModalCloseBtn");
+        const avatarModalImg = $("avatarModalImg");
+        const avatarModalName = $("avatarModalName");
+        const avatarChangeBtn = $("avatarChangeBtn");
+        const avatarRemoveBtn = $("avatarRemoveBtn");
+
+        function openAvatarViewer() {
+            if (!userAvatarImg || !userAvatarImg.src || userAvatarImg.style.display === "none") {
+                // If no picture uploaded yet, open file selector directly
+                if (profilePicInput) profilePicInput.click();
+                return;
+            }
+
+            const uname = ($("username") ? $("username").textContent : "User").trim();
+            if (avatarModalName) avatarModalName.textContent = uname + "'s Profile";
+            if (avatarModalImg) avatarModalImg.src = userAvatarImg.src;
+            if (avatarViewerModal) avatarViewerModal.style.display = "flex";
+        }
+
+        function closeAvatarViewer() {
+            if (avatarViewerModal) avatarViewerModal.style.display = "none";
+        }
+
+        if (profileCircleWrap) {
+            profileCircleWrap.addEventListener("click", function (event) {
+                // If user clicked the camera badge specifically, trigger file upload directly
+                if (event.target.closest("#profileCameraBadge")) {
+                    return; // Handled by camera badge listener
+                }
+                openAvatarViewer();
+            });
+        }
+
+        if (profileCameraBadge && profilePicInput) {
+            profileCameraBadge.addEventListener("click", function (event) {
+                event.stopPropagation();
+                profilePicInput.click();
+            });
+        }
+
+        if (avatarModalCloseBtn) avatarModalCloseBtn.addEventListener("click", closeAvatarViewer);
+        if (avatarModalBackdrop) avatarModalBackdrop.addEventListener("click", closeAvatarViewer);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && avatarViewerModal && avatarViewerModal.style.display !== "none") {
+                closeAvatarViewer();
+            }
+        });
+
+        if (avatarChangeBtn && profilePicInput) {
+            avatarChangeBtn.addEventListener("click", function () {
+                profilePicInput.click();
+            });
+        }
+
+        if (avatarRemoveBtn) {
+            avatarRemoveBtn.addEventListener("click", async function () {
+                if (!confirm("Are you sure you want to remove your profile picture?")) return;
+
+                if (userAvatarImg) {
+                    userAvatarImg.removeAttribute("src");
+                    userAvatarImg.style.display = "none";
+                }
+                if (userAvatarInitial) {
+                    userAvatarInitial.style.display = "block";
+                }
+                if (profileCameraBadge) {
+                    profileCameraBadge.style.display = "flex";
+                }
+
+                const currentUname = ($("username") ? $("username").textContent : "User").trim();
+                localStorage.removeItem("vigil_avatar_" + currentUname);
+
+                try {
+                    await fetch(API_URL + "/api/user/profile-picture", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ image: "" })
+                    });
+                } catch (err) {
+                    console.warn("Avatar removal sync warning:", err);
+                }
+
+                closeAvatarViewer();
+            });
+        }
+
+        if (profilePicInput) {
+            profilePicInput.addEventListener("change", function (event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith("image/")) {
+                    alert("Please select a valid image file (PNG, JPG, JPEG, WEBP).");
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("Image size should be less than 5 MB.");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = async function (e) {
+                    const base64Data = e.target.result;
+
+                    // Immediately update UI
+                    if (userAvatarImg) {
+                        userAvatarImg.src = base64Data;
+                        userAvatarImg.style.display = "block";
+                    }
+                    if (userAvatarInitial) {
+                        userAvatarInitial.style.display = "none";
+                    }
+                    if (profileCameraBadge) {
+                        profileCameraBadge.style.display = "none";
+                    }
+                    if (avatarModalImg) {
+                        avatarModalImg.src = base64Data;
+                    }
+
+                    // Save locally for instant persistence
+                    const currentUname = ($("username") ? $("username").textContent : "User").trim();
+                    localStorage.setItem("vigil_avatar_" + currentUname, base64Data);
+
+                    // Sync to backend server
+                    try {
+                        await fetch(API_URL + "/api/user/profile-picture", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            credentials: "include",
+                            body: JSON.stringify({ image: base64Data })
+                        });
+                    } catch (err) {
+                        console.warn("Avatar server sync warning:", err);
+                    }
+
+                    // Reset input
+                    profilePicInput.value = "";
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+
+        // ========================================
+        // BACKEND STATUS
+        // ========================================
+
+        async function checkBackend() {
+            try {
+                const response = await fetch(
+                    API_URL + "/api/health"
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error("Backend unavailable");
+                }
+
+                $("connectionStatus").textContent =
+                    data.trained_model
+                        ? "Connected · AI model loaded"
+                        : "Connected · Model unavailable";
+
+            } catch (error) {
+                $("connectionStatus").textContent =
+                    "Backend not connected";
+            }
+        }
+
+
+        // ========================================
+        // VIDEO SELECTION
+        // ========================================
+
+        uploadArea.addEventListener("click", () => input.click());
+
+        input.addEventListener("change", () => {
+            if (input.files.length) {
+                validateVideo(input.files[0]);
+            }
+        });
+
+        uploadArea.addEventListener("dragover", event => {
+            event.preventDefault();
+            uploadArea.classList.add("drag");
+        });
+
+        uploadArea.addEventListener("dragleave", () => {
+            uploadArea.classList.remove("drag");
+        });
+
+        uploadArea.addEventListener("drop", event => {
+            event.preventDefault();
+            uploadArea.classList.remove("drag");
+
+            if (event.dataTransfer.files.length) {
+                validateVideo(event.dataTransfer.files[0]);
+            }
+        });
+
+        function validateVideo(file) {
+            if (isAnalyzing) return;
+
+            resetVideo();
+
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            if (!["mp4", "mov", "avi", "mkv", "webm"].includes(extension)) {
+                showNotice(
+                    "uploadNotice",
+                    "Unsupported video format.",
+                    "error"
+                );
+                return;
+            }
+
+            if (file.size > 100 * 1024 * 1024) {
+                resetVideo();
+                showNotice(
+                    "uploadNotice",
+                    "Maximum video size is 100 MB.",
+                    "error"
+                );
+                return;
+            }
+
+            selectedFile = file;
+
+            $("fileName").textContent = file.name;
+            $("fileSize").textContent = formatSize(file.size);
+            $("fileDuration").textContent = "Detecting...";
+            $("videoPreviewSection").style.display = "block";
+            analyzeBtn.disabled = false;
+
+            showNotice(
+                "uploadNotice",
+                "Video selected successfully. Click 'Analyze Video' to run detection.",
+                "success"
+            );
+
+            objectURL = URL.createObjectURL(file);
+            preview.src = objectURL;
+
+            preview.onloadedmetadata = () => {
+                const duration = preview.duration;
+                if (Number.isFinite(duration) && duration > 0) {
+                    $("fileDuration").textContent = duration.toFixed(2) + " sec";
+                } else {
+                    $("fileDuration").textContent = "Read by backend";
+                }
+            };
+
+            preview.onerror = () => {
+                // If the browser lacks local codec preview (e.g. MKV/AVI), backend OpenCV still processes it
+                $("fileDuration").textContent = "Read by backend";
+            };
+        }
+
+
+        // ========================================
+        // ANALYZE VIDEO
+        // ========================================
+
+        analyzeBtn.addEventListener("click", async () => {
+            if (!selectedFile || isAnalyzing) return;
+
+            isAnalyzing = true;
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = "Analyzing Video...";
+
+            downloadButton.disabled = true;
+            currentAnalysisId = null;
+
+            $("predictionValue").textContent = "Processing...";
+            $("predictionValue").className = "verdict";
+            $("confidenceValue").textContent = "--";
+
+            if ($("predictionFill")) {
+                $("predictionFill").style.width = "0%";
+                $("predictionFill").style.background = "var(--green)";
+            }
+            if ($("predictionDescription")) {
+                $("predictionDescription").textContent = "Analyzing spatial and facial forgery features...";
+            }
+
+            if ($("timelineTrack")) {
+                $("timelineTrack").innerHTML = '<div style="width:100%;display:flex;align-items:center;justify-content:center;color:#678776;font-size:10px">Scoring timeline windows...</div>';
+            }
+            if ($("timelineBreakdown")) {
+                $("timelineBreakdown").innerHTML = '';
+            }
+
+            if ($("compressionLevelVerdict")) {
+                $("compressionLevelVerdict").textContent = "Detecting...";
+                $("compressionLevelVerdict").className = "verdict";
+            }
+            if ($("compressionConfidenceValue")) {
+                $("compressionConfidenceValue").textContent = "--";
+            }
+            if ($("compressionFill")) {
+                $("compressionFill").style.width = "0%";
+            }
+            if ($("compressionDescription")) {
+                $("compressionDescription").textContent = "Analyzing frequency DCT statistics...";
+            }
+
+            $("frameList").innerHTML =
+                '<p class="pending">Extracting frames...</p>';
+
+            $("gradcamList").innerHTML =
+                '<p class="pending">Generating attribution...</p>';
+
+            $("attributionStatus").textContent =
+                "Waiting for backend attribution result.";
+
+            $("reportStatus").textContent =
+                "Preparing forensic report...";
+
+            clearNotice("analysisNotice");
+
+            try {
+                // Pre-flight check: ensure backend is alive and user session is active
+                try {
+                    const healthResp = await fetch(API_URL + "/api/health").catch(() => null);
+                    if (!healthResp || !healthResp.ok) {
+                        throw new Error(
+                            "Cannot connect to Python Backend at " + (API_URL || "http://127.0.0.1:5000") + ". Please ensure the backend server is running via run_backend.bat."
+                        );
+                    }
+                    const profileResp = await fetch(API_URL + "/api/profile", { credentials: "include" }).catch(() => null);
+                    if (!profileResp || !profileResp.ok) {
+                        throw new Error("Your user session is not active. Please log in as a user to analyze videos.");
+                    }
+                    const profileData = await profileResp.json().catch(() => null);
+                    if (!profileData || !profileData.success || !profileData.user || profileData.user.role === "admin") {
+                        throw new Error("User session required to analyze videos. Please log in as a regular user.");
+                    }
+                } catch (netErr) {
+                    throw new Error(
+                        netErr.message || ("Cannot connect to Python Backend at " + (API_URL || "http://127.0.0.1:5000") + ". Please ensure the backend server is running via run_backend.bat.")
+                    );
+                }
+
+                const formData = new FormData();
+                formData.append("video", selectedFile);
+
+                const response = await fetch(
+                    API_URL + "/api/analyze",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        body: formData
+                    }
+                );
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch (jsonErr) {
+                    throw new Error(`Server returned status ${response.status}. Please check backend console.`);
+                }
+
+                if (!response.ok || !data.success) {
+                    if (response.status === 401) {
+                        throw new Error("Your session has expired. Please log in again.");
+                    }
+                    throw new Error(
+                        data.message || "Video analysis failed."
+                    );
+                }
+
+                currentAnalysisId = data.analysis_id;
+
+                displayResults(data);
+
+                showNotice(
+                    "analysisNotice",
+                    "Video analysis completed successfully.",
+                    "success"
+                );
+
+                await loadHistory();
+
+                $("results").scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            } catch (error) {
+                console.error("Video analysis error:", error);
+
+                showNotice(
+                    "analysisNotice",
+                    error.message,
+                    "error"
+                );
+
+                $("predictionValue").textContent = "Analysis Failed";
+                $("predictionValue").className = "verdict fake";
+                $("confidenceValue").textContent = "--";
+
+                if ($("compressionLevelVerdict")) {
+                    $("compressionLevelVerdict").textContent = "Unavailable";
+                    $("compressionLevelVerdict").className = "verdict";
+                }
+                if ($("compressionDescription")) {
+                    $("compressionDescription").textContent = "Analysis could not complete.";
+                }
+
+                $("frameList").innerHTML =
+                    `<p class="pending" style="color:#ff8888">Analysis failed: ${escapeHTML(error.message)}</p>`;
+
+                $("gradcamList").innerHTML =
+                    '<p class="pending">Attribution unavailable.</p>';
+
+                $("attributionStatus").textContent = error.message;
+
+                $("reportStatus").textContent =
+                    "Report unavailable for this attempt.";
+
+                $("analysisNotice").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+                if (error.message.toLowerCase().includes("session") || error.message.toLowerCase().includes("log in")) {
+                    setTimeout(() => {
+                        location.href = "index.html";
+                    }, 2500);
+                }
+
+            } finally {
+                isAnalyzing = false;
+                analyzeBtn.disabled = !selectedFile;
+                analyzeBtn.textContent = "▷ Analyze Video";
+            }
+        });
+
+
+        // ========================================
+        // DISPLAY MAIN RESULTS
+        // ========================================
+
+        function displayResults(data) {
+            const info = data.video_info || {};
+
+            const prediction = String(
+                data.prediction || ""
+            ).toUpperCase();
+
+            const verdict = $("predictionValue");
+
+            verdict.textContent = prediction || "Unavailable";
+            verdict.className = "verdict";
+
+            const confidence = Number(data.confidence);
+            const confFormatted = Number.isFinite(confidence)
+                ? confidence.toFixed(2) + "%"
+                : "Unavailable";
+
+            $("confidenceValue").textContent = confFormatted;
+
+            const predFill = $("predictionFill");
+            const predDesc = $("predictionDescription");
+
+            if (prediction === "FAKE") {
+                verdict.classList.add("fake");
+                if (predFill) {
+                    predFill.style.width = Math.max(0, Math.min(100, confidence)) + "%";
+                    predFill.style.background = "var(--red)";
+                }
+                if (predDesc) {
+                    predDesc.textContent = `Manipulated features detected (${confFormatted} confidence).`;
+                }
+            } else if (prediction === "REAL") {
+                verdict.classList.add("real");
+                if (predFill) {
+                    predFill.style.width = Math.max(0, Math.min(100, confidence)) + "%";
+                    predFill.style.background = "var(--green)";
+                }
+                if (predDesc) {
+                    predDesc.textContent = `Authentic video features verified (${confFormatted} confidence).`;
+                }
+            } else {
+                if (predFill) predFill.style.width = "0%";
+                if (predDesc) predDesc.textContent = "Deepfake forgery classification confidence.";
+            }
+
+            const compPred = String(
+                data.compression_prediction || data.compression_level || ""
+            ).toUpperCase();
+            const compConf = Number(data.compression_confidence);
+            const compVerdict = $("compressionLevelVerdict");
+
+            if (compVerdict) {
+                compVerdict.className = "verdict compression";
+                if (compPred === "C0") {
+                    compVerdict.textContent = "C0 (Raw / Original)";
+                } else if (compPred === "C23") {
+                    compVerdict.textContent = "C23 (Light Compression)";
+                } else if (compPred === "C40") {
+                    compVerdict.textContent = "C40 (Heavy Compression)";
+                } else {
+                    compVerdict.textContent = compPred || "Detected";
+                }
+            }
+
+            if (Number.isFinite(compConf)) {
+                if ($("compressionConfidenceValue")) {
+                    $("compressionConfidenceValue").textContent = compConf.toFixed(2) + "%";
+                }
+                if ($("compressionFill")) {
+                    $("compressionFill").style.width = Math.max(0, Math.min(100, compConf)) + "%";
+                }
+                if ($("compressionDescription")) {
+                    $("compressionDescription").textContent = `Predicted compression category is ${compPred} (${compConf.toFixed(2)}% confidence).`;
+                }
+            } else {
+                if ($("compressionConfidenceValue")) {
+                    $("compressionConfidenceValue").textContent = compPred ? "100%" : "--";
+                }
+                if ($("compressionFill")) {
+                    $("compressionFill").style.width = compPred ? "100%" : "0%";
+                }
+                if ($("compressionDescription")) {
+                    $("compressionDescription").textContent = "Predicted via native-resolution DCT frequency analysis.";
+                }
+            }
+
+            const duration = Number(info.duration);
+
+            if ($("detailDuration")) {
+                $("detailDuration").textContent = Number.isFinite(duration)
+                    ? duration.toFixed(2) + " sec"
+                    : "--";
+            }
+
+            if ($("detailFrames")) {
+                $("detailFrames").textContent = info.total_frames ?? "--";
+            }
+
+            if ($("detailSamples")) {
+                $("detailSamples").textContent = data.frames_extracted ?? data.frames?.length ?? "--";
+            }
+
+            if ($("detailPredCompression")) {
+                $("detailPredCompression").textContent = data.compression_prediction ?? "--";
+            }
+
+            if ($("detailId")) {
+                $("detailId").textContent = data.analysis_id ?? "--";
+            }
+
+            displayFrames(data.frames || []);
+
+            displayAttribution(
+                data.gradcam || {},
+                data.frames || []
+            );
+
+            displayTimeline(data);
+            displayReasons(data.reasons || []);
+
+            downloadButton.disabled = !currentAnalysisId;
+
+            if ($("reportStatus")) {
+                $("reportStatus").textContent = currentAnalysisId
+                    ? "Your forensic PDF report is ready."
+                    : "Report unavailable.";
+            }
+        }
+
+
+        // ========================================
+        // DISPLAY EXTRACTED FRAME IMAGES
+        // ========================================
+
+        function displayFrames(frames) {
+            const container = $("frameList");
+            container.innerHTML = "";
+
+            if (!frames.length) {
+                container.innerHTML =
+                    '<p class="pending">No sampled frames returned.</p>';
+                return;
+            }
+
+            frames.forEach((frame, index) => {
+                const card = document.createElement("div");
+                card.className = "frame-card";
+
+                const sample = frame.sample_number ?? index + 1;
+                const time = Number(frame.timestamp);
+
+                const imageURL = apiImageURL(frame.image_url);
+
+                const imageHTML = imageURL
+                    ? `<img src="${escapeHTML(imageURL)}"
+                    alt="Sampled frame ${escapeHTML(sample)}"
+                    loading="lazy">`
+                    : `<div class="frame-placeholder">
+                    Image unavailable
+               </div>`;
+
+                card.innerHTML = `
+            ${imageHTML}
+            <div class="frame-label">
+                <strong>Frame ${escapeHTML(sample)}</strong>
+                ${Number.isFinite(time)
+                        ? escapeHTML(time.toFixed(2)) + "s"
+                        : "--"
+                    }
+            </div>
+        `;
+
+                const image = card.querySelector("img");
+
+                if (image) {
+                    image.onerror = () => {
+                        image.replaceWith(
+                            Object.assign(
+                                document.createElement("div"),
+                                {
+                                    className: "frame-placeholder",
+                                    textContent: "Image unavailable"
+                                }
+                            )
+                        );
+                    };
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+
+        // ========================================
+        // ATTRIBUTION IMAGES
+        // ========================================
+
+        function displayTimeline(data) {
+            const tl = data.timeline;
+            const canvas = $("timelineCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            const pf = Number(data.fake_probability);
+            const thr = 0.40; // 40% threshold requested
+
+            if ($("timelineDecision")) {
+                $("timelineDecision").textContent = Number.isFinite(pf)
+                    ? "Decision rule: FAKE if P(FAKE) >= 40%. This video: P(FAKE) = " + pf.toFixed(1) + "% -> " +
+                    (data.prediction || "") + "."
+                    : "Decision rule: FAKE if P(FAKE) >= 40%.";
+            }
+
+            if (!tl || !tl.points || !tl.points.length) {
+                if ($("timelineSegments")) {
+                    $("timelineSegments").textContent =
+                        "Timeline not available for this analysis.";
+                }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if ($("timelineTrack")) {
+                    $("timelineTrack").innerHTML = '<div style="width:100%;display:flex;align-items:center;justify-content:center;color:#678776;font-size:10px">Timeline unavailable</div>';
+                }
+                if ($("timelineBreakdown")) $("timelineBreakdown").innerHTML = '';
+                return;
+            }
+
+            const points = tl.points;
+            const dur = Math.max(...points.map(p => p.end), 0.1);
+
+            // 1. Render Segment Track Bar
+            const trackContainer = $("timelineTrack");
+            if (trackContainer) {
+                trackContainer.innerHTML = '';
+                points.forEach((p, idx) => {
+                    const block = document.createElement("div");
+                    const widthPct = Math.max(1, ((p.end - p.start) / dur) * 100);
+                    const isSuspicious = p.p_fake >= thr;
+                    block.style.width = widthPct + "%";
+                    block.style.height = "100%";
+                    block.style.background = isSuspicious ? "#ff454f" : "#00ff91";
+                    block.style.borderRight = "1px solid #07140e";
+                    block.style.cursor = "pointer";
+                    block.title = `Window ${idx + 1} (${p.start.toFixed(1)}s - ${p.end.toFixed(1)}s): ${(p.p_fake * 100).toFixed(1)}% (${isSuspicious ? 'SUSPICIOUS' : 'AUTHENTIC'})`;
+                    trackContainer.appendChild(block);
+                });
+            }
+
+            // 2. Render Window-by-Window Breakdown Grid
+            const breakdownContainer = $("timelineBreakdown");
+            if (breakdownContainer) {
+                breakdownContainer.innerHTML = '';
+                points.forEach((p, idx) => {
+                    const isSuspicious = p.p_fake >= thr;
+                    const card = document.createElement("div");
+                    card.style.cssText = `background:#0b1d15;border:1px solid ${isSuspicious ? '#8a272c' : '#1b4a34'};border-radius:6px;padding:8px 10px;text-align:center;`;
+                    card.innerHTML = `
+                        <div style="font-size:10px;color:var(--muted)">Window ${idx + 1}</div>
+                        <div style="font-size:11px;color:#d5e5dc;font-weight:700;margin:2px 0">${p.start.toFixed(1)}s - ${p.end.toFixed(1)}s</div>
+                        <div style="font-size:15px;font-weight:800;color:${isSuspicious ? '#ff7777' : '#00ff91'}">${(p.p_fake * 100).toFixed(1)}%</div>
+                        <span style="display:inline-block;margin-top:3px;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700;background:${isSuspicious ? '#441417' : '#092d1c'};color:${isSuspicious ? '#ff9999' : '#00ff91'}">
+                            ${isSuspicious ? '⚠ SUSPICIOUS' : '✓ AUTHENTIC'}
+                        </span>
+                    `;
+                    breakdownContainer.appendChild(card);
+                });
+            }
+
+            // 3. Render Canvas Chart
+            const W = canvas.width = Math.max(canvas.clientWidth, 320) * 2;
+            const H = canvas.height = 400;
+            const L = 80, R = 30, T = 30, B = 55;
+            const pw = W - L - R, ph = H - T - B;
+
+            const X = t => L + (t / dur) * pw;
+            const Y = p => T + (1 - p) * ph;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // Subtle Grid & Y-Axis Labels
+            const levels = [
+                { v: 0.0, label: "0% (Real)" },
+                { v: 0.2, label: "20%" },
+                { v: 0.4, label: "40% (Threshold)" },
+                { v: 0.6, label: "60%" },
+                { v: 0.8, label: "80%" },
+                { v: 1.0, label: "100% (Fake)" }
+            ];
+
+            ctx.lineWidth = 1;
+            levels.forEach(item => {
+                const isThr = Math.abs(item.v - thr) < 0.01;
+                ctx.strokeStyle = isThr ? "rgba(255, 69, 79, 0.4)" : "#163124";
+                ctx.setLineDash(isThr ? [8, 6] : []);
+                ctx.beginPath();
+                ctx.moveTo(L, Y(item.v));
+                ctx.lineTo(W - R, Y(item.v));
+                ctx.stroke();
+
+                ctx.font = isThr ? "bold 15px Arial" : "14px Arial";
+                ctx.fillStyle = isThr ? "#ff7777" : "#7d998b";
+                ctx.textAlign = "right";
+                ctx.fillText(item.label, L - 10, Y(item.v) + 5);
+            });
+            ctx.setLineDash([]);
+
+            // Shaded region under each window
+            points.forEach(p => {
+                const isSuspicious = p.p_fake >= thr;
+                ctx.fillStyle = isSuspicious ? "rgba(255, 69, 79, 0.22)" : "rgba(0, 255, 145, 0.15)";
+                ctx.fillRect(X(p.start), Y(p.p_fake), X(p.end) - X(p.start), ph - Y(1 - p.p_fake));
+            });
+
+            // 40% Threshold Dashed Line in Bold Red
+            ctx.strokeStyle = "#ff454f";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([10, 8]);
+            ctx.beginPath();
+            ctx.moveTo(L, Y(thr));
+            ctx.lineTo(W - R, Y(thr));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Threshold Badge on right
+            ctx.fillStyle = "#ff454f";
+            ctx.font = "bold 15px Arial";
+            ctx.textAlign = "right";
+            ctx.fillText("Threshold (40%)", W - R, Y(thr) - 8);
+
+            // Connect Points with White Curve Line
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            points.forEach((p, i) => {
+                const x = X((p.start + p.end) / 2);
+                const y = Y(p.p_fake);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Circular Markers with Values
+            points.forEach(p => {
+                const x = X((p.start + p.end) / 2);
+                const y = Y(p.p_fake);
+                const isSuspicious = p.p_fake >= thr;
+
+                // Outer circle
+                ctx.beginPath();
+                ctx.arc(x, y, 7, 0, Math.PI * 2);
+                ctx.fillStyle = isSuspicious ? "#ff454f" : "#00ff91";
+                ctx.fill();
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Score text
+                ctx.font = "bold 15px Arial";
+                ctx.fillStyle = isSuspicious ? "#ffaaaa" : "#bbfce0";
+                ctx.textAlign = "center";
+                const textY = y > T + 35 ? y - 12 : y + 24;
+                ctx.fillText((p.p_fake * 100).toFixed(0) + "%", x, textY);
+            });
+
+            // X-Axis Time Ticks
+            ctx.font = "15px Arial";
+            ctx.fillStyle = "#8ba597";
+            ctx.textAlign = "center";
+            const numTicks = 5;
+            for (let i = 0; i <= numTicks; i++) {
+                const t = (i / numTicks) * dur;
+                ctx.fillText(t.toFixed(1) + "s", X(t), H - 24);
+            }
+
+            // X-Axis Title
+            ctx.font = "bold 15px Arial";
+            ctx.fillStyle = "#a8c4b5";
+            ctx.fillText("Video Timeline in Seconds", L + pw / 2, H - 4);
+
+            // Segment Text Summary
+            if ($("timelineSegments")) {
+                const segs = points.filter(p => p.p_fake >= thr);
+                if (segs.length > 0) {
+                    $("timelineSegments").innerHTML = `<strong style="color:#ff7777">⚠ Suspicious Forgery Activity Detected:</strong> ${segs.length} window(s) exceeded the 40% decision threshold (Peak P(Fake): ${(Math.max(...points.map(p => p.p_fake)) * 100).toFixed(1)}%).`;
+                } else {
+                    $("timelineSegments").innerHTML = `<strong style="color:#00ff91">✓ Continuous Authenticity:</strong> All ${points.length} sampled windows remained below the 40% decision threshold (Peak P(Fake): ${(Math.max(...points.map(p => p.p_fake)) * 100).toFixed(1)}%).`;
+                }
+            }
+        }
+
+
+        function displayReasons(reasons) {
+            const list = $("reasonsList");
+
+            if (!reasons.length) {
+                list.innerHTML = "<li>No reasons available for this analysis.</li>";
+                return;
+            }
+
+            list.innerHTML = reasons
+                .map(reason => "<li>" + escapeHTML(reason) + "</li>")
+                .join("");
+        }
+
+
+        function displayAttribution(gradcam, frames) {
+            const container = $("gradcamList");
+            container.innerHTML = "";
+
+            const firstFrameURL = frames.length
+                ? apiImageURL(frames[0].image_url)
+                : null;
+
+            const items = [
+                {
+                    title: "Original Frame",
+                    url: apiImageURL(gradcam.original) || firstFrameURL
+                },
+                {
+                    title: "Attribution Heatmap",
+                    url: apiImageURL(gradcam.heatmap)
+                },
+                {
+                    title: "Attribution Overlay",
+                    url: apiImageURL(gradcam.overlay)
+                }
+            ];
+
+            items.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "gradcam-card";
+
+                const box = document.createElement("div");
+                box.className = "gradcam-image";
+
+                if (item.url) {
+                    const img = document.createElement("img");
+                    img.src = item.url;
+                    img.alt = item.title;
+
+                    img.onerror = () => {
+                        box.textContent = "Image unavailable";
+                    };
+
+                    box.appendChild(img);
+                } else {
+                    box.textContent = "Not available";
+                }
+
+                const label = document.createElement("p");
+                label.textContent = item.title;
+
+                card.appendChild(box);
+                card.appendChild(label);
+                container.appendChild(card);
+            });
+
+            if ($("attributionStatus")) {
+                if (gradcam.available && gradcam.heatmap) {
+                    $("attributionStatus").textContent =
+                        "Method: " +
+                        (gradcam.method || "Model attribution") +
+                        ". Highlighted areas indicate model sensitivity, " +
+                        "not proven manipulated pixels.";
+                } else {
+                    $("attributionStatus").textContent =
+                        "Attribution unavailable for this video. " +
+                        "The current model may fail when YuNet cannot " +
+                        "detect a sufficiently clear face. " +
+                        "Video classification and frame extraction " +
+                        "can still complete successfully.";
+                }
+            }
+        }
+
+
+        // ========================================
+        // DOWNLOAD FORENSIC PDF
+        // ========================================
+
+        downloadButton.addEventListener("click", async () => {
+            if (!currentAnalysisId) return;
+
+            downloadButton.disabled = true;
+            downloadButton.textContent = "Preparing PDF...";
+
+            try {
+                const response = await fetch(
+                    API_URL + "/api/report/" + currentAnalysisId,
+                    { credentials: "include" }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to download PDF.");
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+                link.href = url;
+                link.download =
+                    "VIGIL_Forensic_Report_" +
+                    currentAnalysisId + ".pdf";
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                $("reportStatus").textContent =
+                    "PDF downloaded successfully.";
+
+            } catch (error) {
+                $("reportStatus").textContent = error.message;
+            } finally {
+                downloadButton.disabled = !currentAnalysisId;
+                downloadButton.textContent =
+                    "↓ Download Forensic PDF Report";
+            }
+        });
+
+
+        // ========================================
+        // HISTORY
+        // ========================================
+
+        async function loadHistory() {
+            const container = $("historyList");
+
+            try {
+                const response = await fetch(
+                    API_URL + "/api/history",
+                    { credentials: "include" }
+                );
+
+                if (!response.ok) {
+                    throw new Error("History unavailable.");
+                }
+
+                const data = await response.json();
+                const history = data.history || [];
+
+                container.innerHTML = "";
+
+                if (!history.length) {
+                    container.innerHTML =
+                        '<p class="desc">No analysis history yet.</p>';
+                    return;
+                }
+
+                history.forEach(item => {
+                    const row = document.createElement("div");
+                    row.className = "history-row";
+
+                    row.innerHTML = `
+                <span>
+                    <strong>${escapeHTML(item.video_name || "Video")
+                        }</strong>
+                    <br>
+                    ID: ${escapeHTML(item.analysis_id)}
+                    <br>
+                    ${escapeHTML(item.prediction || "--")}
+                </span>
+                <span>
+                    ${escapeHTML(item.analysis_status || "--")}
+                    <br>
+                    ${escapeHTML(item.analyzed_at || "")}
+                </span>
+            `;
+
+                    container.appendChild(row);
+                });
+
+            } catch (error) {
+                container.innerHTML =
+                    '<p class="desc">Could not load history.</p>';
+            }
+        }
+
+        $("refreshHistory").addEventListener(
+            "click", loadHistory
+        );
+
+
+        // ========================================
+        // RESET
+        // ========================================
+
+        function resetVideo() {
+            selectedFile = null;
+
+            preview.pause();
+            preview.removeAttribute("src");
+            preview.load();
+
+            if (objectURL) {
+                URL.revokeObjectURL(objectURL);
+                objectURL = null;
+            }
+
+            input.value = "";
+            analyzeBtn.disabled = true;
+
+            $("videoPreviewSection").style.display = "none";
+
+            $("fileName").textContent = "--";
+            $("fileDuration").textContent = "--";
+            $("fileSize").textContent = "--";
+        }
+
+        $("resetBtn").addEventListener("click", () => {
+            if (isAnalyzing) return;
+
+            resetVideo();
+
+            currentAnalysisId = null;
+            downloadButton.disabled = true;
+
+            $("predictionValue").textContent = "Awaiting Analysis";
+            $("predictionValue").className = "verdict";
+
+            $("confidenceValue").textContent = "--";
+            if ($("predictionFill")) {
+                $("predictionFill").style.width = "0%";
+                $("predictionFill").style.background = "var(--green)";
+            }
+            if ($("predictionDescription")) {
+                $("predictionDescription").textContent = "Deepfake forgery classification confidence.";
+            }
+
+            if ($("timelineTrack")) {
+                $("timelineTrack").innerHTML = '<div style="width:100%;display:flex;align-items:center;justify-content:center;color:#678776;font-size:10px">Awaiting video analysis</div>';
+            }
+            if ($("timelineBreakdown")) {
+                $("timelineBreakdown").innerHTML = '';
+            }
+            if ($("timelineDecision")) {
+                $("timelineDecision").textContent = "Awaiting analysis.";
+            }
+
+            if ($("compressionLevelVerdict")) {
+                $("compressionLevelVerdict").textContent = "Pending";
+                $("compressionLevelVerdict").className = "verdict";
+            }
+            if ($("compressionConfidenceValue")) {
+                $("compressionConfidenceValue").textContent = "--";
+            }
+            if ($("compressionFill")) {
+                $("compressionFill").style.width = "0%";
+            }
+            if ($("compressionDescription")) {
+                $("compressionDescription").textContent = "Native-resolution DCT frequency prediction.";
+            }
+
+            [
+                "detailDuration",
+                "detailFrames",
+                "detailSamples",
+                "detailPredCompression",
+                "detailId"
+            ].forEach(id => {
+                $(id).textContent = "--";
+            });
+
+            $("frameList").innerHTML =
+                '<p class="pending">Analyze a video to display frames.</p>';
+
+            $("gradcamList").innerHTML =
+                '<p class="pending">Attribution not generated yet.</p>';
+
+            $("attributionStatus").textContent = "Awaiting analysis.";
+
+            $("reportStatus").textContent =
+                "Analyze a video to enable PDF download.";
+
+            clearNotice("uploadNotice");
+            clearNotice("analysisNotice");
+        });
+
+
+        // ========================================
+        // LOGOUT
+        // ========================================
+
+        $("logoutBtn").addEventListener("click", async () => {
+            try {
+                await fetch(
+                    API_URL + "/api/logout",
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ role: "user" })
+                    }
+                );
+            } catch (error) {
+                console.error(error);
+            }
+
+            localStorage.removeItem("vigilUserName");
+            localStorage.removeItem("vigilUserEmail");
+            localStorage.removeItem("vigilUserRole");
+
+            location.href = "index.html";
+        });
+
+
+        // ========================================
+        // START
+        // ========================================
+
+        async function startDashboard() {
+            const loggedIn = await checkLogin();
+
+            if (!loggedIn) return;
+
+            await checkBackend();
+            await loadHistory();
+        }
+
+        startDashboard();
+    </script>
+
+</body>
+
+</html>

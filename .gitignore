@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+venv/
+env/
+ENV/
+.venv/
+
+# Uploads & generated result files (auto-created by backend/app.py)
+uploads/*
+results/*
+
+# Local SQLite database (auto-created by init_db; contains user accounts/hashes)
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+
+# Cloudflare Tunnel binary & runtime files
+cloudflared.exe
+tunnel.log
+PUBLIC_URL.txt
+
+# Operating System
+.DS_Store
+Thumbs.db
+*.bak
+
+# Environment variables
+.env
