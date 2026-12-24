@@ -75,14 +75,18 @@ def detect_face_box(frame):
     try:
         if _mtcnn is None:
             from facenet_pytorch import MTCNN
-            _mtcnn = MTCNN(keep_all=False, device="cuda" if torch.cuda.is_available() else "cpu")
+            original_load = torch.load
+            torch.load = lambda *a, **k: original_load(*a, **{**k, "weights_only": False})
+            try:
+                _mtcnn = MTCNN(keep_all=False, device="cuda" if torch.cuda.is_available() else "cpu")
+            finally:
+                torch.load = original_load
         boxes, _ = _mtcnn.detect(frame)
         if boxes is not None and len(boxes):
             return boxes[0]
-    except Exception:
-        pass
+    except Exception as e:
+        print("Face detection failed:", e)
     return None
-
 
 def merge_segments(points, threshold=0.4):
     """Merge consecutive windows whose P(FAKE) >= threshold into suspicious segments."""
